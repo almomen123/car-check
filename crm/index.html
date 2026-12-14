@@ -191,6 +191,8 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
 .actions::-webkit-scrollbar{display:none}
 .hero{height:150px;background:#0f0f12 center/cover;display:grid;place-items:center;border-bottom:1px solid var(--line)}
 .hero>svg{width:64px;height:64px;color:#2c2c33}
+.cover-prev{width:160px;aspect-ratio:16/10;border-radius:12px;background:#0f0f12 center/cover;border:1px solid var(--line2);display:grid;place-items:center;flex:none}
+.cover-prev svg{width:30px;height:30px;color:var(--mu2)}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
 .th{aspect-ratio:1;border-radius:10px;background:#0f0f12 center/cover;border:1px solid var(--line);position:relative;display:grid;place-items:center;overflow:hidden;cursor:pointer}
 .th svg{width:26px;height:26px;color:var(--mu)}
@@ -329,7 +331,10 @@ const fmtDate = s => { if(!s) return ''; const d = new Date(s.slice(0,10)+'T00:0
 const fmtTime = t => { if(!t) return ''; const [h,m] = t.split(':').map(Number); return `${(h%12)||12}:${String(m||0).padStart(2,'0')} ${h<12?'AM':'PM'}`; };
 const ago = s => { if(!s) return ''; const m = (Date.now()-new Date(s))/60000; if(m<1) return 'just now'; if(m<60) return Math.floor(m)+'m ago'; if(m<1440) return Math.floor(m/60)+'h ago'; const d=Math.floor(m/1440); return d<30? d+'d ago' : fmtDate(s.slice(0,10)); };
 const num = v => { const n = parseFloat(String(v??'').replace(/,/g,'')); return isNaN(n) ? 0 : n; };
-const lakh = v => { const n = num(v); if(!n) return ''; return (Math.round(n*100)/100).toString(); };
+const L = v => { let n = num(v); if (n >= 1000) n = n / 100000; return Math.round(n * 100) / 100; };  // lakh, even if typed in taka
+const lakh = v => { const n = L(v); if(!n) return ''; return n.toString(); };
+const PRICE_KEYS = ['askPrice','offerPrice','buyPrice','repairCost','salePrice','commission','budgetMin','budgetMax'];
+function fixPrices(o) { PRICE_KEYS.forEach(k => { if (o[k] !== undefined && o[k] !== '' && num(o[k]) >= 1000) o[k] = String(L(o[k])); }); return o; }
 const km = v => { const n = num(v); return n ? n.toLocaleString('en-US') : ''; };
 const carTitle = c => [c.year, c.make, c.model].filter(Boolean).join(' ') || 'Untitled car';
 const carById = id => S.cars.find(c => c.id === id);
@@ -337,7 +342,7 @@ const buyerById = id => S.buyers.find(b => b.id === id);
 const phoneDigits = p => { let d = String(p||'').replace(/\D/g,''); if(d.startsWith('0')) d = '88'+d; else if(d.length===10 && d.startsWith('1')) d = '880'+d; return d; };
 const waLink = (p, text) => `https://wa.me/${phoneDigits(p)}${text?'?text='+encodeURIComponent(text):''}`;
 const mapLink = c => c.mapLink || (c.ownerLocation||c.area ? 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((c.ownerLocation||c.area)+', Chattogram') : '');
-const thumb = id => `https://drive.google.com/thumbnail?id=${id}&sz=w800`;
+const thumb = id => (DEMO && typeof Mock !== "undefined" && Mock.thumbs()[id]) || `https://lh3.googleusercontent.com/d/${id}=w800`;
 const BNUM = {'০':0,'১':1,'২':2,'৩':3,'৪':4,'৫':5,'৬':6,'৭':7,'৮':8,'৯':9};
 const enDigits = s => String(s).replace(/[০-৯]/g, c => BNUM[c]);
 function toast(msg, err){ const t = document.createElement('div'); t.className = 'toast'+(err?' err':''); t.textContent = msg; $('#toast').appendChild(t); setTimeout(()=>t.remove(), err?4200:2400); }
@@ -373,7 +378,7 @@ function call(action, payload = {}) {
 }
 const upsert = (arr, o) => { const i = arr.findIndex(x => x.id === o.id); if (i >= 0) arr[i] = o; else arr.push(o); return o; };
 async function saveObj(kind, obj, quiet) {
-  const saved = await call('save', { kind, obj });
+  const saved = await call('save', { kind, obj: kind === 'log' ? obj : fixPrices(obj) });
   upsert(S[kind], saved);
   if (saved._folderError) toast('Saved, but Drive folder failed: '+saved._folderError, true);
   else if (saved._calError) toast('Saved, but Calendar failed: '+saved._calError, true);
@@ -392,6 +397,7 @@ async function boot() {
     Object.assign(S, { cars: d.cars, buyers: d.buyers, visits: d.visits, log: d.log, settings: d.settings, names: d.settings.names });
     if (!S.me || !S.names.includes(S.me)) return pickMe();
     renderShell();
+    afterLoad();
   } catch (e) {
     if (String(e.message) === 'AUTH') return;
     $('#app').innerHTML = `<div class="login"><div class="card"><img src="${LOGO}"><p class="b">Could not load</p><p class="muted small">${esc(e.message)}</p><button class="btn red full" onclick="boot()">Try again</button></div></div>`;
@@ -442,7 +448,21 @@ function pickMe() {
   $('#app').innerHTML = `<div class="login"><div class="card"><img src="${LOGO}"><p class="b" style="margin:4px 0 14px">Who is using this phone / PC?</p>
     <div class="list">${S.names.map(n => `<button class="btn full" onclick="setMe('${esc(n)}')">${esc(n)}</button>`).join('')}</div></div></div>`;
 }
-function setMe(n) { S.me = n; localStorage.setItem('ec.me', n); renderShell(); }
+function setMe(n) { S.me = n; localStorage.setItem('ec.me', n); renderShell(); afterLoad(); }
+let afterLoadRan = false;
+async function afterLoad() {
+  if (afterLoadRan) return; afterLoadRan = true;
+  // 1. prices typed in taka (e.g. 2500000) are saved as lakh (25)
+  for (const kind of ['cars', 'buyers']) for (const o of S[kind]) {
+    const keys = PRICE_KEYS.filter(k => o[k] && num(o[k]) >= 1000);
+    if (keys.length) { const fix = { id: o.id }; keys.forEach(k => fix[k] = o[k]); try { await saveObj(kind, fix, true); } catch (e) {} }
+  }
+  // 2. cars with photos in Drive but no cover get one automatically
+  if (S.cars.some(c => !c.cover && c.folderId)) {
+    try { const r = await call('autoCovers'); r.forEach(x => { const c = carById(x.id); if (c) c.cover = x.cover; }); if (r.length) render(); } catch (e) {}
+  }
+  render();
+}
 function logout(silent) { localStorage.removeItem('ec.token'); S.token = ''; if (!silent) toast('Logged out'); closeAll(); showLogin(); }
 
 /* ---------- shell ---------- */
@@ -508,9 +528,9 @@ function matches(b, c) {
   const name = `${c.make} ${c.model}`.toLowerCase();
   const wants = String(b.wants||'').toLowerCase().split(/[,/;]| or |\n/).map(s => s.trim()).filter(Boolean);
   if (wants.length && !wants.some(w => name.includes(w) || w.split(' ').every(p => name.includes(p)))) return false;
-  const price = num(c.askPrice);
-  if (price && num(b.budgetMax) && price > num(b.budgetMax) * 1.07) return false;
-  if (price && num(b.budgetMin) && price < num(b.budgetMin) * 0.8) return false;
+  const price = L(c.askPrice);
+  if (price && L(b.budgetMax) && price > L(b.budgetMax) * 1.07) return false;
+  if (price && L(b.budgetMin) && price < L(b.budgetMin) * 0.8) return false;
   if (num(b.yearMin) && num(c.year) && num(c.year) < num(b.yearMin)) return false;
   if (b.fuel && b.fuel !== 'Any' && c.fuel && !c.fuel.toLowerCase().includes(b.fuel.toLowerCase().split(' ')[0])) return false;
   return true;
@@ -575,8 +595,8 @@ function homeView() {
 function emptyBox(i, t, s) { return `<div class="card empty" style="padding:22px">${ico(i)}<div class="b">${t}</div><div class="small">${s}</div></div>`; }
 function carProfit(c) {
   if (c.status !== 'Sold') return 0;
-  if (c.deal === 'We buy') return num(c.salePrice) - num(c.buyPrice) - num(c.repairCost);
-  return num(c.commission) - num(c.repairCost);
+  if (c.deal === 'We buy') return L(c.salePrice) - L(c.buyPrice) - L(c.repairCost);
+  return L(c.commission) - L(c.repairCost);
 }
 function profitTotals() {
   const m = today().slice(0,7); let total = 0, month = 0, count = 0;
@@ -775,7 +795,14 @@ async function carMedia(c, body) {
     CUR.files = f;
     if (CUR.tab !== 'media' || CUR.car !== c.id) return;
     if (!c.folderUrl && f.folderUrl) { c.folderUrl = f.folderUrl; }
-    body.innerHTML = `<div class="row wrap" style="margin-bottom:6px"><div class="grow muted small">Tap a file to open it. Tap ★ to make a photo the car's cover.</div><a class="btn sm" href="${f.folderUrl}" target="_blank">${ico('folder')} Open folder</a></div>` +
+    const cur = carById(c.id);
+    body.innerHTML = `<div class="box" style="margin-top:0"><div class="row" style="align-items:flex-start;gap:14px;flex-wrap:wrap">
+        <div class="cover-prev" ${cur.cover?`style="background-image:url('${thumb(cur.cover)}')"`:''}>${cur.cover?'':ico('img')}</div>
+        <div class="grow" style="min-width:200px"><h4 style="margin:0 0 4px">${ico('star')} Cover photo</h4>
+        <div class="small muted" style="margin-bottom:10px">This is the photo on the car's card. Upload one here, or tap ★ on any photo below. If you skip it, the CRM picks the first photo from Drive.</div>
+        <label class="btn sm red">${ico('upload')} ${cur.cover?'Change cover':'Upload cover'}<input type="file" hidden accept="image/*" onchange="uploadFiles('${c.id}','Cover',this.files)"></label>
+        <div class="upl small muted" data-sub="Cover" style="margin-top:6px"></div></div></div></div>
+      <div class="row wrap" style="margin:12px 0 6px"><div class="grow muted small">Tap a file to open it in Drive.</div><a class="btn sm" href="${f.folderUrl}" target="_blank">${ico('folder')} Open folder</a></div>` +
       f.subs.map(s => `<div class="box"><div class="row"><h4 class="grow" style="margin:0">${ico(s.name.includes('Video')||s.name.includes('Edit')?'video':s.name.includes('Papers')?'file':'img')} ${esc(s.name.slice(2))} <span class="muted small">(${s.files.length})</span></h4>
         <label class="btn sm red">${ico('upload')} Upload<input type="file" multiple hidden accept="${s.name.includes('Papers')?'image/*,application/pdf':s.name.includes('Photo')?'image/*':'video/*,image/*'}" onchange="uploadFiles('${c.id}','${s.name}',this.files)"></label>
         <a class="btn sm" href="${s.url}" target="_blank">${ico('ext')}</a></div>
@@ -785,11 +812,11 @@ async function carMedia(c, body) {
 }
 function fileThumb(c, f) {
   const isImg = /^image\//.test(f.mime), isVid = /^video\//.test(f.mime);
-  return `<div class="th" onclick="openUrl('${f.url}')" ${isImg||isVid?`style="background-image:url('${thumb(f.id)}')"`:''}>
-    ${isImg?'':ico(isVid?'video':'file')}<span class="nm">${esc(f.name)}</span>
+  return `<div class="th" onclick="openUrl('${f.url}')" ${f.thumb?`style="background-image:url('${f.thumb}')"`:''}>
+    ${f.thumb&&isImg?'':ico(isVid?'video':isImg?'img':'file')}<span class="nm">${esc(f.name)}</span>
     ${isImg?`<button class="star ${c.cover===f.id?'on':''}" title="Use as cover" onclick="event.stopPropagation();setCover('${c.id}','${f.id}')">${ico('star')}</button>`:''}</div>`;
 }
-async function setCover(carId, fileId) { try { await saveObj('cars', { id: carId, cover: fileId }, true); toast('Cover photo set'); drawCar(); render(); } catch (e) { toast(e.message, true); } }
+async function setCover(carId, fileId) { toast('Setting cover...'); try { upsert(S.cars, await call('setCover', { carId, fileId })); toast('Cover photo set'); drawCar(); render(); } catch (e) { toast(e.message, true); } }
 const b64 = file => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(file); });
 async function uploadFiles(carId, sub, files) {
   files = [...files]; if (!files.length) return;
@@ -799,7 +826,7 @@ async function uploadFiles(carId, sub, files) {
     const label = `Uploading ${done+1} of ${files.length}: ${f.name}`;
     if (st) st.textContent = label + '...';
     try {
-      if (f.size < 20e6 || !LIVE) await call('upload', { carId, sub, name: f.name, mime: f.type, data: await b64(f) });
+      if (f.size < 20e6 || !LIVE) { const info = await call('upload', { carId, sub, name: f.name, mime: f.type, data: await b64(f) }); if (info.cover) carById(carId).cover = info.id; }
       else await directUpload(f, await call('uploadTarget', { carId, sub }), p => { if (st) st.textContent = `${label} — ${p}%`; });
       done++;
     } catch (e) {
@@ -811,7 +838,7 @@ async function uploadFiles(carId, sub, files) {
   const c = carById(carId);
   if (sub.startsWith('2') && done && c.photoStatus !== 'Done') saveObj('cars', { id: carId, photoStatus: 'Done' }, true);
   if (sub.startsWith('1') && done && !c.photoStatus) saveObj('cars', { id: carId, photoStatus: 'Not started' }, true);
-  CUR.files = null; if (CUR.tab === 'media') drawCar();
+  CUR.files = null; if (CUR.tab === 'media') drawCar(); render();
 }
 function directUpload(file, t, onp) {
   return new Promise(async (resolve, reject) => {
@@ -1039,7 +1066,7 @@ function carLog(c, body) {
 /* =====================================================================
    BUYERS
    ===================================================================== */
-const budgetText = b => num(b.budgetMin) && num(b.budgetMax) ? `${lakh(b.budgetMin)}–${lakh(b.budgetMax)} lakh` : num(b.budgetMax) ? `up to ${lakh(b.budgetMax)} lakh` : num(b.budgetMin) ? `from ${lakh(b.budgetMin)} lakh` : 'budget ?';
+const budgetText = b => L(b.budgetMin) && L(b.budgetMax) ? `${lakh(b.budgetMin)}–${lakh(b.budgetMax)} lakh` : num(b.budgetMax) ? `up to ${lakh(b.budgetMax)} lakh` : num(b.budgetMin) ? `from ${lakh(b.budgetMin)} lakh` : 'budget ?';
 function buyerItem(b, sub) {
   const n = carsForBuyer(b).length;
   return `<div class="item" onclick="openBuyer('${b.id}')"><div class="ic" style="background:${TEMP_COLOR[b.temp]||'#333'}22;color:${TEMP_COLOR[b.temp]||'#999'}"><b>${esc((b.name||'?').trim()[0]||'?').toUpperCase()}</b></div>
@@ -1445,7 +1472,7 @@ const Mock = (() => {
     save();
   }
   if (!db) seed();
-  return { api(action, p) {
+  return { thumbs: () => (db.thumbs || {}), api(action, p) {
     if (action === 'status') return { setup: !!db.pin, names: db.names };
     if (action === 'setup') { db.pin = p.pin; db.names = [p.name1, p.name2]; save(); return { token: 'demo' }; }
     if (action === 'login') { if (p.pin !== db.pin) throw new Error('Wrong PIN (demo PIN is 1234)'); return { token: 'demo' }; }
@@ -1459,7 +1486,17 @@ const Mock = (() => {
     }
     if (action === 'remove') { db[p.kind] = db[p.kind].filter(x => x.id !== p.id); save(); return { removed: true }; }
     if (action === 'files') { const f = db.files[p.carId] || {}; return { folderUrl: 'https://drive.google.com', subs: SUBS.map(s => ({ name: s, url: 'https://drive.google.com', files: f[s] || [] })) }; }
-    if (action === 'upload') { const f = db.files[p.carId] = db.files[p.carId] || {}; (f[p.sub] = f[p.sub] || []).push({ id: id(), name: p.name, mime: p.mime, url: '#', sub: p.sub }); save(); return {}; }
+    if (action === 'upload') {
+      const f = db.files[p.carId] = db.files[p.carId] || {}; const fid = id(); const img = /^image\//.test(p.mime);
+      const thumb = img && p.data.length < 400000 ? 'data:' + p.mime + ';base64,' + p.data : '';
+      if (thumb) { db.thumbs = db.thumbs || {}; db.thumbs[fid] = thumb; }
+      if (p.sub !== 'Cover') (f[p.sub] = f[p.sub] || []).push({ id: fid, name: p.name, mime: p.mime, url: '#', sub: p.sub, thumb });
+      const car = db.cars.find(c => c.id === p.carId); let cover = false;
+      if (img && (p.sub === 'Cover' || (!car.cover && /Photos/.test(p.sub)))) { car.cover = fid; cover = true; }
+      save(); return { id: fid, cover };
+    }
+    if (action === 'setCover') { const car = db.cars.find(c => c.id === p.carId); car.cover = p.fileId; save(); return JSON.parse(JSON.stringify(car)); }
+    if (action === 'autoCovers') return [];
     if (action === 'saveBrief') return {};
     if (action === 'aiCaption') throw new Error('AI needs the real Google version');
     if (action === 'settings') { if (p.names) db.names = p.names; if (p.phone !== undefined) db.phone = p.phone; if (p.geminiKey) db.key = 1; if (p.clearKey) db.key = 0; if (p.guests !== undefined) db.guests = p.guests; if (p.newPin) db.pin = p.newPin; save(); const s = this.api('bootstrap', {}).settings; if (p.newPin) s.token = 'demo'; return s; }
