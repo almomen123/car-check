@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Easy Cars CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#09090B; --s1:#121215; --s2:#18181C; --s3:#222228; --line:#26262D; --line2:#33333B;
+  --tx:#F5F5F6; --mu:#9A9AA4; --mu2:#6B6B75;
+  --red:#FF1E1E; --red2:#E3120B; --redbg:rgba(255,30,30,.12);
+  --green:#22C55E; --amber:#F5A524; --blue:#3B82F6; --violet:#A78BFA; --cyan:#22D3EE;
+  --r:16px; --r2:12px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 Inter,'Hind Siliguri',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+.bn{font-family:'Hind Siliguri',Inter,sans-serif}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#2c2c33;border-radius:8px}
+
+/* ---------- shell ---------- */
+.shell{display:flex;min-height:100vh}
+.side{display:none}
+main{flex:1;min-width:0;padding:0 16px calc(96px + var(--safe-b))}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 0;background:linear-gradient(var(--bg) 70%,transparent)}
+.top .logo{height:34px}
+.top h2{flex:1;margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--s1);display:grid;place-items:center;cursor:pointer;flex:none;transition:.15s}
+.iconbtn:hover{border-color:var(--line2);background:var(--s2)}
+.iconbtn svg{width:19px;height:19px}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;align-items:center;padding:8px 6px calc(8px + var(--safe-b));background:rgba(12,12,14,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.bottom button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--mu);cursor:pointer;padding:4px 0}
+.bottom button svg{width:22px;height:22px}
+.bottom button.on{color:var(--tx)}
+.bottom button.on svg{color:var(--red)}
+.bottom .add{flex:none;width:54px;height:54px;border-radius:18px;background:var(--red);color:#fff;margin:-22px 6px 0;box-shadow:0 8px 24px rgba(255,30,30,.35);justify-content:center}
+.bottom .add svg{width:26px;height:26px;color:#fff!important}
+.view{max-width:1180px;margin:0 auto;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+@media (min-width:900px){
+  .side{display:flex;flex-direction:column;gap:4px;width:248px;flex:none;position:sticky;top:0;height:100vh;padding:22px 14px;border-right:1px solid var(--line);background:var(--s1)}
+  .side .logo{width:180px;margin:0 auto 22px;display:block}
+  .side .nav{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;border:0;background:none;color:var(--mu);font-weight:600;cursor:pointer;text-align:left;transition:.15s}
+  .side .nav svg{width:20px;height:20px}
+  .side .nav:hover{background:var(--s2);color:var(--tx)}
+  .side .nav.on{background:var(--redbg);color:var(--tx)}
+  .side .nav.on svg{color:var(--red)}
+  .side .addbig{margin:6px 0 14px}
+  .side .foot{margin-top:auto;font-size:12px;color:var(--mu2);padding:0 8px}
+  .bottom,.top .logo{display:none}
+  main{padding:0 32px 40px}
+  .top{padding:22px 0 14px}
+  .top h2{font-size:26px}
+}
+
+/* ---------- basics ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:var(--s2);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;transition:.15s}
+.btn:hover{background:var(--s3)}
+.btn svg{width:17px;height:17px}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red:hover{background:var(--red2)}
+.btn.ghost{background:none}
+.btn.sm{height:34px;padding:0 12px;font-size:13px;border-radius:10px}
+.btn.wa{background:#128C4A;border-color:#128C4A;color:#fff}
+.btn.full{width:100%}
+.btn:disabled{opacity:.5;pointer-events:none}
+.row{display:flex;align-items:center;gap:8px}
+.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.muted{color:var(--mu)}
+.small{font-size:13px}
+.tiny{font-size:12px}
+.b{font-weight:700}
+.hide{display:none!important}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px}
+.sec-h h3{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.sec-h .link{font-size:13px;color:var(--mu);cursor:pointer;background:none;border:0}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--s3);color:var(--tx);white-space:nowrap}
+.pill i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--s1);color:var(--mu);font-weight:600;font-size:13px;cursor:pointer;transition:.15s}
+.chip.on{background:var(--tx);color:#000;border-color:var(--tx)}
+.chip .n{opacity:.6;margin-left:4px}
+.search{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:14px;background:var(--s1);border:1px solid var(--line);margin-bottom:12px}
+.search svg{width:18px;height:18px;color:var(--mu)}
+.search input{flex:1;background:none;border:0;outline:0;height:100%}
+.empty{text-align:center;padding:40px 16px;color:var(--mu)}
+.empty svg{width:40px;height:40px;color:var(--mu2);margin-bottom:8px}
+.empty .b{color:var(--tx);margin-bottom:4px}
+.list{display:flex;flex-direction:column;gap:10px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+
+/* ---------- home ---------- */
+.hello h1{margin:2px 0 0;font-size:24px;letter-spacing:-.02em}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;cursor:pointer;transition:.15s;position:relative;overflow:hidden}
+.stat:hover{border-color:var(--line2)}
+.stat .v{font-size:28px;font-weight:800;letter-spacing:-.03em}
+.stat .l{font-size:13px;color:var(--mu);font-weight:500}
+.stat svg{position:absolute;right:12px;top:12px;width:20px;height:20px;color:var(--mu2)}
+.stat.hot{background:linear-gradient(135deg,#2a0b0b,#120707);border-color:#4a1414}
+.stat.hot svg{color:var(--red)}
+.cols{display:grid;gap:0 22px;grid-template-columns:minmax(0,1fr)}
+.cols>*{min-width:0}
+@media(min-width:1000px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.profit{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(120deg,#1a0606,#121215 60%);border-color:#3a1212}
+.profit .v{font-size:26px;font-weight:800;letter-spacing:-.02em}
+
+/* ---------- items ---------- */
+.item{display:flex;align-items:center;gap:12px;padding:12px;background:var(--s1);border:1px solid var(--line);border-radius:14px;cursor:pointer;transition:.15s}
+.item:hover{border-color:var(--line2);background:#151518}
+.item .ic{width:42px;height:42px;border-radius:12px;background:var(--s3);display:grid;place-items:center;flex:none;overflow:hidden;background-size:cover;background-position:center}
+.item .ic svg{width:20px;height:20px;color:var(--mu)}
+.item .t{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .s{font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.datebox{width:46px;height:50px;border-radius:12px;background:var(--redbg);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1.05}
+.datebox b{font-size:18px}
+.datebox span{font-size:11px;color:#ff8a8a;font-weight:600;text-transform:uppercase}
+
+.carcard{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:.18s}
+.carcard:hover{border-color:var(--line2);transform:translateY(-2px)}
+.carcard .ph{aspect-ratio:16/9;background:#101013 center/cover no-repeat;position:relative;display:grid;place-items:center}
+.carcard .ph>svg{width:54px;height:54px;color:#2c2c33}
+.carcard .ph .pill{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.65);backdrop-filter:blur(6px)}
+.carcard .ph .code{position:absolute;right:10px;top:10px;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);padding:3px 7px;border-radius:7px}
+.carcard .bd{padding:12px 14px 14px}
+.carcard .t{font-weight:700;font-size:16px}
+.carcard .s{font-size:13px;color:var(--mu);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.carcard .pr{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.price{font-weight:800;font-size:17px}
+.price small{font-size:12px;color:var(--mu);font-weight:600}
+
+/* ---------- sheet (modal) ---------- */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;animation:ovin .2s ease}
+@keyframes ovin{from{opacity:0}}
+.sheet{width:100%;max-height:94vh;background:var(--s1);border:1px solid var(--line);border-radius:22px 22px 0 0;display:flex;flex-direction:column;animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.sheet.tall{height:94vh}
+@media(min-width:760px){
+  .ov{align-items:center;padding:24px}
+  .sheet{max-width:720px;border-radius:22px;max-height:90vh}
+  .sheet.wide{max-width:960px}
+  .sheet.tall{height:90vh}
+}
+.sh-h{display:flex;align-items:center;gap:10px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.sh-h h3{margin:0;font-size:18px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-b{padding:16px 18px;overflow-y:auto;flex:1}
+.sh-f{padding:12px 18px calc(12px + var(--safe-b));border-top:1px solid var(--line);display:flex;gap:10px}
+.sh-f .btn{flex:1}
+.tabs{display:flex;gap:4px;padding:0 14px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;background:none;border:0;padding:11px 10px;font-weight:600;font-size:14px;color:var(--mu);cursor:pointer;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--tx);border-color:var(--red)}
+
+/* ---------- forms ---------- */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg .full{grid-column:1/-1}
+.fgt{grid-column:1/-1;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);margin-top:8px;display:flex;align-items:center;gap:8px}
+.fgt:after{content:"";flex:1;height:1px;background:var(--line)}
+.fgt.priv{color:#ff8a8a}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:var(--mu)}
+.inp{width:100%;height:44px;padding:0 12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);outline:0;font-size:15px;transition:.15s}
+.inp:focus{border-color:var(--red);box-shadow:0 0 0 3px var(--redbg)}
+textarea.inp{height:auto;min-height:92px;padding:10px 12px;resize:vertical;line-height:1.5}
+select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239A9AA4' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--mu);font-weight:600;font-size:13px;cursor:pointer}
+.seg button.on{border-color:var(--red);background:var(--redbg);color:var(--tx)}
+
+/* ---------- detail ---------- */
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+@media(min-width:600px){.kv{grid-template-columns:repeat(3,1fr)}}
+.kv div{background:var(--s1);padding:10px 12px}
+.kv span{display:block;font-size:11.5px;color:var(--mu);font-weight:600}
+.kv b{font-weight:650;font-size:14.5px}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--s2);margin-top:12px}
+.box h4{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:8px}
+.box h4 svg{width:16px;height:16px;color:var(--red)}
+.priv-box{border-color:#3a1a1a;background:linear-gradient(#1a0f0f,#161214)}
+.actions{display:flex;gap:8px;overflow-x:auto;padding:12px 18px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.actions::-webkit-scrollbar{display:none}
+.hero{height:150px;background:#0f0f12 center/cover;display:grid;place-items:center;border-bottom:1px solid var(--line)}
+.hero>svg{width:64px;height:64px;color:#2c2c33}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+.th{aspect-ratio:1;border-radius:10px;background:#0f0f12 center/cover;border:1px solid var(--line);position:relative;display:grid;place-items:center;overflow:hidden;cursor:pointer}
+.th svg{width:26px;height:26px;color:var(--mu)}
+.th .nm{position:absolute;left:0;right:0;bottom:0;font-size:10px;padding:3px 5px;background:rgba(0,0,0,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th .star{position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:7px;border:0;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;cursor:pointer}
+.th .star svg{width:13px;height:13px;color:#fff}
+.th .star.on svg{color:var(--amber);fill:var(--amber)}
+.step{display:flex;gap:10px;margin:8px 0;font-size:14px}
+.step b{width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:12px;flex:none}
+.copybox{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line2);border-radius:12px;padding:12px;font-size:13.5px;max-height:220px;overflow:auto}
+.logi{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.logi:last-child{border:0}
+.logi .dot{width:30px;height:30px;border-radius:9px;background:var(--s3);display:grid;place-items:center;flex:none}
+.logi .dot svg{width:15px;height:15px;color:var(--mu)}
+.match{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.match:last-child{border:0}
+.ok{color:var(--green)}
+
+/* strip */
+.strip{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.day{flex:none;width:54px;padding:8px 0;border-radius:14px;border:1px solid var(--line);background:var(--s1);text-align:center;cursor:pointer}
+.day span{display:block;font-size:11px;color:var(--mu);font-weight:600}
+.day b{font-size:18px}
+.day i{display:block;width:6px;height:6px;border-radius:50%;margin:4px auto 0;background:transparent}
+.day.has i{background:var(--red)}
+.day.today{border-color:var(--red)}
+.day.on{background:var(--tx);color:#000}
+.day.on span{color:#333}
+
+/* toast + loading */
+#toast{position:fixed;left:50%;bottom:calc(92px + var(--safe-b));transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:#f5f5f6;color:#0a0a0a;font-weight:600;font-size:14px;padding:11px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:up .25s ease;max-width:90vw}
+.toast.err{background:var(--red);color:#fff}
+@media(min-width:900px){#toast{bottom:28px}}
+.spin{width:22px;height:22px;border:3px solid var(--line2);border-top-color:var(--red);border-radius:50%;animation:sp .7s linear infinite;margin:30px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login .card{width:100%;max-width:380px;padding:28px 24px;text-align:center}
+.login img{width:220px;margin-bottom:8px}
+.pin{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:700;height:54px}
+.demo-bar{background:#3a2a06;color:#ffd58a;font-size:12.5px;text-align:center;padding:6px 10px}
+.note{font-size:13px;color:var(--mu);background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+</style>
+</head>
+<body>
+<div id="app"><div class="spin" style="margin-top:40vh"></div></div>
+<div id="sheets"></div>
+<div id="toast"></div>
+<script>
+/* =====================================================================
+   Easy Cars CTG — CRM front end
+   ===================================================================== */
+const LOGO = 'data:image/png;base64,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';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzt5zyIY9F_yDIZmZmFJbZCLTOGVpKUM-rT8ta5vUdmfqYU2hrAYlQ0upK0qDxtE9E8/exec';
+const IN_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+const DEMO = !IN_GAS && (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:') && !/[?&]live/.test(location.search);
+const LIVE = !DEMO;
+
+/* ---------- constants ---------- */
+const CAR_STATUS = ['New','Talking','Visit set','Checked','Bought','Listed','Sold','Dropped'];
+const STATUS_COLOR = {'New':'#9A9AA4','Talking':'#3B82F6','Visit set':'#A78BFA','Checked':'#F5A524','Bought':'#22D3EE','Listed':'#FF1E1E','Sold':'#22C55E','Dropped':'#55555E'};
+const STATUS_HINT = {'New':'Just got the info','Talking':'Messaging the owner','Visit set':'Visit planned','Checked':'We inspected it','Bought':'We own it now','Listed':'Posted for sale','Sold':'Done','Dropped':'Not doing it'};
+const DEALS = ['We buy','Sell for owner','Review only'];
+const SOURCES = ['WhatsApp','Messenger','FB post','Marketplace','Bikroy','Call','Referral','Other'];
+const FUELS = ['Octane','Petrol','Hybrid','CNG','LPG','Diesel','Octane + CNG','Octane + LPG','Electric'];
+const PARTY = ['First party','Second party','Third party+'];
+const POST = ['Not planned','To post','Posted'];
+const WORK = ['Not started','In progress','Done'];
+const TEMP = ['Hot','Warm','Cold'];
+const TEMP_COLOR = {Hot:'#FF1E1E',Warm:'#F5A524',Cold:'#3B82F6'};
+const BSTATUS = ['Looking','Bought','Lost'];
+const PURPOSE = ['Check car','Photo + video shoot','Show to buyer','Deal / payment','Delivery'];
+const VSTATUS = ['Planned','Done','Cancelled'];
+const CHANNELS = ['WhatsApp','Messenger','Call','Visit','Note'];
+const MAKES = ['Toyota','Honda','Nissan','Mitsubishi','Suzuki','Mazda','Hyundai','Kia','Subaru','Mercedes-Benz','BMW','Audi','Lexus','Proton','Tata','Other'];
+const MODELS = {Toyota:['Axio','Fielder','Allion','Premio','Corolla','Aqua','Prius','Vitz','Yaris','Belta','Noah','Voxy','Esquire','Sienta','Harrier','C-HR','RAV4','Land Cruiser','Prado','Hiace','Probox','Succeed','Crown','Mark X','Camry','Passo','Rush','Corolla Cross'],
+  Honda:['Vezel','Grace','Fit','Fit Shuttle','Civic','City','Insight','CR-V','Freed','Shuttle','Accord','HR-V'],
+  Nissan:['X-Trail','Note','Sunny','Bluebird','Sylphy','Tiida','Juke','Kicks','Serena','Leaf'],
+  Mitsubishi:['Lancer','Outlander','Pajero','Eclipse Cross','ASX','RVR','Mirage','Attrage','Xpander'],
+  Suzuki:['Swift','Wagon R','Alto','Ciaz','Ertiga','Vitara','Dzire','Celerio','Spacia','Hustler'],
+  Mazda:['Axela','Demio','CX-5','CX-3','Atenza'], Hyundai:['Tucson','Elantra','Creta','Accent','Santa Fe'], Kia:['Sportage','Rio','Seltos','Sorento'], Subaru:['Forester','Impreza','Legacy','XV'], Lexus:['NX','RX','CT','IS']};
+const AREAS = ['Khulshi','GEC','Nasirabad','Agrabad','Halishahar','Chawkbazar','Bahaddarhat','Muradpur','Panchlaish','Oxygen','Kotwali','Patenga','EPZ','Bayezid','Hathazari','Sitakunda','Lalkhan Bazar','Probortok','2 No Gate','Jamal Khan','Anderkilla','New Market','Chandgaon','Kalurghat','Pahartali','Foys Lake','Dampara','Mehedibag','Katalganj','Sholoshohor','Wireless','Akbar Shah','Karnaphuli','Boalkhali','Raozan','Fatikchhari','Dhaka','Cumilla','Feni','Cox\'s Bazar'];
+const SUBS = ['1 Original Photos','2 Polished Photos','3 Videos','4 Final Edits','5 Papers'];
+
+/* ---------- icons ---------- */
+const IC = {
+ home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ car:'<path d="M5 17h14M6.5 17v2M17.5 17v2M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5L21 13v4H3z"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14a6.5 6.5 0 0 1 3 6"/>',
+ cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+ wa:'<path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 7.8 19.6z"/><path d="M9 8.5c0 3.5 2.5 6.5 6.5 6.5l1-1.5-2-1-1 .8c-1.2-.5-2.3-1.6-2.8-2.8l.8-1-1-2z"/>',
+ msg:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>',
+ pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+ folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ img:'<rect x="3" y="3.5" width="18" height="17" rx="2.5"/><circle cx="8.5" cy="9" r="1.8"/><path d="m21 16-5-5-9 9.5"/>',
+ video:'<rect x="2.5" y="5.5" width="14" height="13" rx="2.5"/><path d="m16.5 10 5-3v10l-5-3z"/>',
+ copy:'<rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8"/>',
+ edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>',
+ back:'<path d="m15 18-6-6 6-6"/>',
+ spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>',
+ upload:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+ ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+ check:'<path d="m5 12.5 4.5 4.5L19 7"/>',
+ money:'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
+ star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+ clip:'<path d="M9 4h6v3H9zM7 5.5H5.5A1.5 1.5 0 0 0 4 7v12.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V7a1.5 1.5 0 0 0-1.5-1.5H17"/><path d="M8 12h8M8 16h5"/>',
+ refresh:'<path d="M20 11a8 8 0 0 0-14.6-4.5L3 9M3 4v5h5M4 13a8 8 0 0 0 14.6 4.5L21 15M21 20v-5h-5"/>',
+ bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/>',
+ post:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 15l3-3 2.5 2.5L17 10M7 7.5h4"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L11.5 6.8M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/>',
+ lock:'<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>',
+ file:'<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/>',
+ target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',
+ trend:'<path d="m3 17 6-6 4 4 8-8M15 7h6v6"/>',
+ out:'<path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H15M10 16l4-4-4-4M14 12H4"/>'
+};
+const ico = (n, extra='') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${extra}>${IC[n]||''}</svg>`;
+
+/* ---------- helpers ---------- */
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today = () => iso(new Date());
+const addDays = (s, n) => { const d = new Date(s+'T00:00:00'); d.setDate(d.getDate()+n); return iso(d); };
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtDate = s => { if(!s) return ''; const d = new Date(s.slice(0,10)+'T00:00:00'); if(isNaN(d)) return s; const t=today(); if(s.slice(0,10)===t) return 'Today'; if(s.slice(0,10)===addDays(t,1)) return 'Tomorrow'; if(s.slice(0,10)===addDays(t,-1)) return 'Yesterday'; return `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+const fmtTime = t => { if(!t) return ''; const [h,m] = t.split(':').map(Number); return `${(h%12)||12}:${String(m||0).padStart(2,'0')} ${h<12?'AM':'PM'}`; };
+const ago = s => { if(!s) return ''; const m = (Date.now()-new Date(s))/60000; if(m<1) return 'just now'; if(m<60) return Math.floor(m)+'m ago'; if(m<1440) return Math.floor(m/60)+'h ago'; const d=Math.floor(m/1440); return d<30? d+'d ago' : fmtDate(s.slice(0,10)); };
+const num = v => { const n = parseFloat(String(v??'').replace(/,/g,'')); return isNaN(n) ? 0 : n; };
+const lakh = v => { const n = num(v); if(!n) return ''; return (Math.round(n*100)/100).toString(); };
+const km = v => { const n = num(v); return n ? n.toLocaleString('en-US') : ''; };
+const carTitle = c => [c.year, c.make, c.model].filter(Boolean).join(' ') || 'Untitled car';
+const carById = id => S.cars.find(c => c.id === id);
+const buyerById = id => S.buyers.find(b => b.id === id);
+const phoneDigits = p => { let d = String(p||'').replace(/\D/g,''); if(d.startsWith('0')) d = '88'+d; else if(d.length===10 && d.startsWith('1')) d = '880'+d; return d; };
+const waLink = (p, text) => `https://wa.me/${phoneDigits(p)}${text?'?text='+encodeURIComponent(text):''}`;
+const mapLink = c => c.mapLink || (c.ownerLocation||c.area ? 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((c.ownerLocation||c.area)+', Chattogram') : '');
+const thumb = id => `https://drive.google.com/thumbnail?id=${id}&sz=w800`;
+const BNUM = {'০':0,'১':1,'২':2,'৩':3,'৪':4,'৫':5,'৬':6,'৭':7,'৮':8,'৯':9};
+const enDigits = s => String(s).replace(/[০-৯]/g, c => BNUM[c]);
+function toast(msg, err){ const t = document.createElement('div'); t.className = 'toast'+(err?' err':''); t.textContent = msg; $('#toast').appendChild(t); setTimeout(()=>t.remove(), err?4200:2400); }
+async function copy(text){ try{ await navigator.clipboard.writeText(text); toast('Copied'); } catch(e){ const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Copied'); } }
+function openUrl(u){ if(u) window.open(u, '_blank'); }
+
+/* ---------- state ---------- */
+const S = {
+  token: localStorage.getItem('ec.token') || '',
+  me: localStorage.getItem('ec.me') || '',
+  names: ['Momen','Partner'],
+  cars: [], buyers: [], visits: [], log: [], settings: {},
+  view: 'home', carFilter: 'Active', buyerFilter: 'Looking', q: '', bq: '', visitDay: '', visitMode: 'upcoming'
+};
+
+/* ---------- backend ---------- */
+function call(action, payload = {}) {
+  payload.by = S.me;
+  return new Promise((resolve, reject) => {
+    if (DEMO) return setTimeout(() => { try { resolve(Mock.api(action, payload)); } catch (e) { reject(e); } }, 150);
+    const done = j => { if (j.error) { if (j.error === 'AUTH') { logout(true); } reject(new Error(j.error)); } else resolve(j.data); };
+    if (!IN_GAS) {
+      return fetch(API_URL, { method: 'POST', body: JSON.stringify({ token: S.token, action, payload }) })
+        .then(r => { if (!r.ok) throw new Error('Server ' + r.status); return r.json(); })
+        .then(done)
+        .catch(e => reject(new Error(/Failed to fetch|NetworkError|Load failed/i.test(e.message) ? 'No internet / server not reachable' : e.message)));
+    }
+    google.script.run
+      .withSuccessHandler(t => { const j = JSON.parse(t); if (j.error) { if (j.error === 'AUTH') { logout(true); } reject(new Error(j.error)); } else resolve(j.data); })
+      .withFailureHandler(e => reject(e instanceof Error ? e : new Error(String(e && e.message || e))))
+      .api(S.token, action, JSON.stringify(payload));
+  });
+}
+const upsert = (arr, o) => { const i = arr.findIndex(x => x.id === o.id); if (i >= 0) arr[i] = o; else arr.push(o); return o; };
+async function saveObj(kind, obj, quiet) {
+  const saved = await call('save', { kind, obj });
+  upsert(S[kind], saved);
+  if (saved._folderError) toast('Saved, but Drive folder failed: '+saved._folderError, true);
+  else if (saved._calError) toast('Saved, but Calendar failed: '+saved._calError, true);
+  else if (!quiet) toast('Saved');
+  return saved;
+}
+async function addLog(kind, refId, channel, text, refId2) {
+  try { const l = await call('save', { kind: 'log', obj: { kind, refId, refId2: refId2||'', channel, text } }); S.log.push(l); return l; } catch (e) { console.warn(e); }
+}
+
+/* ---------- boot / login ---------- */
+async function boot() {
+  try {
+    if (!S.token) return showLogin();
+    const d = await call('bootstrap');
+    Object.assign(S, { cars: d.cars, buyers: d.buyers, visits: d.visits, log: d.log, settings: d.settings, names: d.settings.names });
+    if (!S.me || !S.names.includes(S.me)) return pickMe();
+    renderShell();
+  } catch (e) {
+    if (String(e.message) === 'AUTH') return;
+    $('#app').innerHTML = `<div class="login"><div class="card"><img src="${LOGO}"><p class="b">Could not load</p><p class="muted small">${esc(e.message)}</p><button class="btn red full" onclick="boot()">Try again</button></div></div>`;
+  }
+}
+
+async function showLogin() {
+  $('#app').innerHTML = `<div class="login"><div class="card"><div class="spin"></div></div></div>`;
+  let st;
+  try { st = await call('status'); } catch (e) { st = { setup: true }; }
+  if (!st.setup) {
+    $('#app').innerHTML = `<div class="login"><div class="card">
+      <img src="${LOGO}" alt="Easy Cars CTG">
+      <h2 style="margin:6px 0 4px">Set up your CRM</h2>
+      <p class="muted small" style="margin:0 0 18px">One time only. Both partners use the same PIN.</p>
+      <div class="fg" style="text-align:left">
+        <label class="f">Your name<input class="inp" id="n1" value="Momen"></label>
+        <label class="f">Partner's name<input class="inp" id="n2" placeholder="Partner"></label>
+        <label class="f full">Page phone (for captions)<input class="inp" id="ph" value="01876-210508"></label>
+        <label class="f full">Create a PIN (4+ digits)<input class="inp pin" id="pin" inputmode="numeric" type="password" autocomplete="new-password"></label>
+      </div>
+      <button class="btn red full" style="margin-top:16px" id="go">Start</button></div></div>`;
+    $('#go').onclick = async () => {
+      const b = $('#go'); b.disabled = true;
+      try {
+        const r = await call('setup', { name1: $('#n1').value.trim(), name2: $('#n2').value.trim() || 'Partner', phone: $('#ph').value.trim(), pin: $('#pin').value.trim() });
+        S.token = r.token; localStorage.setItem('ec.token', r.token);
+        S.me = $('#n1').value.trim() || 'Momen'; localStorage.setItem('ec.me', S.me);
+        boot();
+      } catch (e) { toast(e.message, true); b.disabled = false; }
+    };
+    return;
+  }
+  $('#app').innerHTML = `<div class="login"><div class="card">
+    <img src="${LOGO}" alt="Easy Cars CTG">
+    <p class="muted small" style="margin:0 0 18px">Enter your PIN</p>
+    <input class="inp pin" id="pin" inputmode="numeric" type="password" autocomplete="current-password" autofocus>
+    <button class="btn red full" style="margin-top:14px" id="go">Open</button></div></div>`;
+  const go = async () => {
+    const b = $('#go'); b.disabled = true;
+    try { const r = await call('login', { pin: $('#pin').value.trim() }); S.token = r.token; localStorage.setItem('ec.token', r.token); boot(); }
+    catch (e) { toast(e.message, true); b.disabled = false; $('#pin').value=''; $('#pin').focus(); }
+  };
+  $('#go').onclick = go; $('#pin').onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+
+function pickMe() {
+  $('#app').innerHTML = `<div class="login"><div class="card"><img src="${LOGO}"><p class="b" style="margin:4px 0 14px">Who is using this phone / PC?</p>
+    <div class="list">${S.names.map(n => `<button class="btn full" onclick="setMe('${esc(n)}')">${esc(n)}</button>`).join('')}</div></div></div>`;
+}
+function setMe(n) { S.me = n; localStorage.setItem('ec.me', n); renderShell(); }
+function logout(silent) { localStorage.removeItem('ec.token'); S.token = ''; if (!silent) toast('Logged out'); closeAll(); showLogin(); }
+
+/* ---------- shell ---------- */
+const NAV = [['home','Home','home'],['cars','Cars','car'],['buyers','Buyers','users'],['visits','Visits','cal']];
+const TITLES = {home:'Home', cars:'Cars', buyers:'Buyers', visits:'Visit planner'};
+function renderShell() {
+  $('#app').innerHTML = `${LIVE?'':'<div class="demo-bar">Demo mode on this computer — data is saved only in this browser. The real app runs from Google.</div>'}
+  <div class="shell">
+    <aside class="side">
+      <img class="logo" src="${LOGO}" alt="Easy Cars CTG">
+      <button class="btn red addbig" onclick="quickAdd()">${ico('plus')} Add new</button>
+      ${NAV.map(([k,l,i]) => `<button class="nav" data-nav="${k}" onclick="go('${k}')">${ico(i)} ${l}</button>`).join('')}
+      <button class="nav" onclick="openSettings()">${ico('gear')} Settings</button>
+      <div class="foot">Logged in as <b>${esc(S.me)}</b><br>Easy Cars CTG CRM</div>
+    </aside>
+    <main>
+      <div class="top"><img class="logo" src="${LOGO}" alt=""><h2 id="title"></h2>
+        <button class="iconbtn" title="Refresh" onclick="refresh()">${ico('refresh')}</button>
+        <button class="iconbtn" title="Settings" onclick="openSettings()">${ico('gear')}</button></div>
+      <div id="view"></div>
+    </main>
+  </div>
+  <nav class="bottom">
+    ${NAV.slice(0,2).map(([k,l,i]) => `<button data-nav="${k}" onclick="go('${k}')">${ico(i)}${l}</button>`).join('')}
+    <button class="add" onclick="quickAdd()" aria-label="Add">${ico('plus')}</button>
+    ${NAV.slice(2).map(([k,l,i]) => `<button data-nav="${k}" onclick="go('${k}')">${ico(i)}${l}</button>`).join('')}
+  </nav>`;
+  go(S.view);
+}
+function go(v) {
+  S.view = v;
+  $$('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === v));
+  $('#title').textContent = TITLES[v];
+  render();
+  window.scrollTo(0, 0);
+}
+function render() {
+  const el = $('#view'); if (!el) return;
+  el.className = 'view';
+  void el.offsetWidth;
+  el.innerHTML = ({ home: homeView, cars: carsView, buyers: buyersView, visits: visitsView })[S.view]();
+  if (S.view === 'cars') bindSearch('#cq', 'q', carsList);
+  if (S.view === 'buyers') bindSearch('#bq', 'bq', buyersList);
+}
+function bindSearch(sel, key, fn) {
+  const i = $(sel); if (!i) return;
+  i.oninput = () => { S[key] = i.value; $('#listbox').innerHTML = fn(); };
+}
+async function refresh(quiet) {
+  try {
+    const d = await call('bootstrap');
+    Object.assign(S, { cars: d.cars, buyers: d.buyers, visits: d.visits, log: d.log, settings: d.settings, names: d.settings.names });
+    render(); if (!quiet) toast('Up to date');
+  } catch (e) { if (!quiet) toast(e.message, true); }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.token && $('#view') && !$('.ov')) refresh(true); });
+
+/* ---------- matching ---------- */
+const ACTIVE = c => !['Sold','Dropped'].includes(c.status);
+const SELLABLE = c => ['Listed','Bought','Checked'].includes(c.status) || (c.status==='Talking' && c.deal==='Sell for owner') || c.postStatus==='Posted';
+function matches(b, c) {
+  if (!ACTIVE(c) || b.status !== 'Looking') return false;
+  const name = `${c.make} ${c.model}`.toLowerCase();
+  const wants = String(b.wants||'').toLowerCase().split(/[,/;]| or |\n/).map(s => s.trim()).filter(Boolean);
+  if (wants.length && !wants.some(w => name.includes(w) || w.split(' ').every(p => name.includes(p)))) return false;
+  const price = num(c.askPrice);
+  if (price && num(b.budgetMax) && price > num(b.budgetMax) * 1.07) return false;
+  if (price && num(b.budgetMin) && price < num(b.budgetMin) * 0.8) return false;
+  if (num(b.yearMin) && num(c.year) && num(c.year) < num(b.yearMin)) return false;
+  if (b.fuel && b.fuel !== 'Any' && c.fuel && !c.fuel.toLowerCase().includes(b.fuel.toLowerCase().split(' ')[0])) return false;
+  return true;
+}
+const sentBefore = (carId, buyerId) => S.log.some(l => l.channel === 'WhatsApp' && ((l.refId === carId && l.refId2 === buyerId) || (l.refId === buyerId && l.refId2 === carId)));
+function carsForBuyer(b) { return S.cars.filter(c => SELLABLE(c) && matches(b, c)); }
+function buyersForCar(c) { return S.buyers.filter(b => matches(b, c)); }
+
+/* =====================================================================
+   HOME
+   ===================================================================== */
+function homeView() {
+  const t = today(), wk = addDays(t, 7);
+  const active = S.cars.filter(ACTIVE);
+  const listed = S.cars.filter(c => c.status === 'Listed');
+  const upVisits = S.visits.filter(v => v.status === 'Planned' && v.date >= t).sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time));
+  const weekVisits = upVisits.filter(v => v.date <= wk);
+  const looking = S.buyers.filter(b => b.status === 'Looking');
+  const due = [
+    ...S.cars.filter(c => ACTIVE(c) && c.nextFollow && c.nextFollow <= t).map(c => ({ t: 'car', o: c })),
+    ...looking.filter(b => b.nextFollow && b.nextFollow <= t).map(b => ({ t: 'buyer', o: b }))
+  ];
+  const toPost = S.cars.filter(c => c.postStatus === 'To post' && ACTIVE(c));
+  const pairs = [];
+  looking.forEach(b => carsForBuyer(b).forEach(c => { if (!sentBefore(c.id, b.id)) pairs.push([b, c]); }));
+  pairs.sort((x, y) => (x[0].temp === 'Hot' ? 0 : 1) - (y[0].temp === 'Hot' ? 0 : 1));
+  const p = profitTotals();
+  const h = new Date().getHours();
+  const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  return `
+  <div class="hello"><div class="muted small">${fmtDate(t)}, ${new Date().getDate()} ${MONTHS[new Date().getMonth()]}</div><h1>${greet}, ${esc(S.me)}</h1></div>
+  <div class="stats">
+    <div class="stat" onclick="S.carFilter='Active';go('cars')">${ico('car')}<div class="v">${active.length}</div><div class="l">Active cars</div></div>
+    <div class="stat hot" onclick="S.carFilter='Listed';go('cars')">${ico('post')}<div class="v">${listed.length}</div><div class="l">For sale now</div></div>
+    <div class="stat" onclick="go('visits')">${ico('cal')}<div class="v">${weekVisits.length}</div><div class="l">Visits this week</div></div>
+    <div class="stat" onclick="S.buyerFilter='Looking';go('buyers')">${ico('users')}<div class="v">${looking.length}</div><div class="l">Buyers looking</div></div>
+  </div>
+  <div class="cols">
+    <div>
+      <div class="sec-h"><h3>Next visits</h3><button class="link" onclick="go('visits')">See all</button></div>
+      ${upVisits.length ? `<div class="list">${upVisits.slice(0,4).map(visitItem).join('')}</div>` : emptyBox('cal','No visits planned','Plan a visit from any car.')}
+      <div class="sec-h"><h3>Follow up today ${due.length?`<span class="pill" style="background:var(--redbg);color:#ff8a8a;margin-left:6px">${due.length}</span>`:''}</h3></div>
+      ${due.length ? `<div class="list">${due.slice(0,6).map(d => d.t==='car' ? carItem(d.o, 'Follow up: '+fmtDate(d.o.nextFollow)) : buyerItem(d.o, 'Follow up: '+fmtDate(d.o.nextFollow))).join('')}</div>` : emptyBox('check','All caught up','No follow-ups due.')}
+    </div>
+    <div>
+      <div class="sec-h"><h3>Buyer matches to send</h3></div>
+      ${pairs.length ? `<div class="list">${pairs.slice(0,5).map(([b,c]) => `
+        <div class="item" onclick="openBuyer('${b.id}')"><div class="ic" ${c.cover?`style="background-image:url('${thumb(c.cover)}')"`:''}>${c.cover?'':ico('target')}</div>
+        <div class="grow"><div class="t">${esc(b.name||'Buyer')} → ${esc(carTitle(c))}</div><div class="s">Budget ${budgetText(b)} · Car ${lakh(c.askPrice)||'?'} lakh</div></div>
+        <button class="btn sm wa" onclick="event.stopPropagation();sendCarToBuyer('${c.id}','${b.id}')">${ico('wa')} Send</button></div>`).join('')}</div>` : emptyBox('target','No new matches','When a buyer fits a car, it shows here.')}
+      <div class="sec-h"><h3>Ready to post</h3><button class="link" onclick="S.carFilter='To post';go('cars')">See all</button></div>
+      ${toPost.length ? `<div class="list">${toPost.slice(0,4).map(c => carItem(c, `Photos: ${c.photoStatus||'Not started'} · Video: ${c.videoStatus||'Not started'}`)).join('')}</div>` : emptyBox('post','Nothing waiting','Mark a car "To post" in its Post tab.')}
+    </div>
+  </div>
+  <div class="sec-h"><h3>Money</h3></div>
+  <div class="card profit">
+    <div class="grow"><div class="muted small">Total profit (sold cars)</div><div class="v">৳ ${lakh(p.total)||0} lakh</div><div class="muted tiny">${p.count} car${p.count===1?'':'s'} sold · this month ৳ ${lakh(p.month)||0} lakh</div></div>
+    <div>${S.names.map(n => `<div class="small"><span class="muted">${esc(n)}:</span> <b>৳ ${lakh(p.total/S.names.length)||0} lakh</b></div>`).join('')}</div>
+  </div>
+  <div style="height:16px"></div>`;
+}
+function emptyBox(i, t, s) { return `<div class="card empty" style="padding:22px">${ico(i)}<div class="b">${t}</div><div class="small">${s}</div></div>`; }
+function carProfit(c) {
+  if (c.status !== 'Sold') return 0;
+  if (c.deal === 'We buy') return num(c.salePrice) - num(c.buyPrice) - num(c.repairCost);
+  return num(c.commission) - num(c.repairCost);
+}
+function profitTotals() {
+  const m = today().slice(0,7); let total = 0, month = 0, count = 0;
+  S.cars.forEach(c => { if (c.status === 'Sold') { const p = carProfit(c); total += p; count++; if ((c.soldDate||'').slice(0,7) === m) month += p; } });
+  return { total, month, count };
+}
+
+/* =====================================================================
+   CARS
+   ===================================================================== */
+function statusPill(s) { return `<span class="pill" style="color:${STATUS_COLOR[s]||'#999'}"><i></i><span style="color:var(--tx)">${esc(s||'New')}</span></span>`; }
+function carSub(c) { return [c.km ? km(c.km)+' km' : '', c.fuel, c.area].filter(Boolean).join(' · '); }
+function carItem(c, sub) {
+  return `<div class="item" onclick="openCar('${c.id}')"><div class="ic" ${c.cover?`style="background-image:url('${thumb(c.cover)}')"`:''}>${c.cover?'':ico('car')}</div>
+    <div class="grow"><div class="t">${esc(carTitle(c))}</div><div class="s">${esc(sub || carSub(c))}</div></div>${statusPill(c.status)}</div>`;
+}
+const CAR_FILTERS = ['Active','To post','New','Talking','Visit set','Checked','Bought','Listed','Sold','Dropped','All'];
+function filterCars() {
+  const f = S.carFilter, q = S.q.trim().toLowerCase();
+  return S.cars.filter(c => {
+    if (f === 'Active' && !ACTIVE(c)) return false;
+    if (f === 'To post' && c.postStatus !== 'To post') return false;
+    if (CAR_STATUS.includes(f) && c.status !== f) return false;
+    if (q) { const hay = [c.code,c.make,c.model,c.year,c.color,c.fuel,c.area,c.ownerName,c.ownerPhone,c.notes,c.source].join(' ').toLowerCase(); if (!q.split(/\s+/).every(w => hay.includes(w))) return false; }
+    return true;
+  }).sort((a,b) => (b.updated||'').localeCompare(a.updated||''));
+}
+function countCars(f) { const o = S.carFilter; S.carFilter = f; const q = S.q; S.q=''; const n = filterCars().length; S.carFilter = o; S.q = q; return n; }
+function carsView() {
+  return `<div class="search">${ico('search')}<input id="cq" placeholder="Search model, area, owner, phone..." value="${esc(S.q)}"></div>
+  <div class="chips">${CAR_FILTERS.map(f => `<button class="chip ${S.carFilter===f?'on':''}" onclick="S.carFilter='${f}';render()">${f}<span class="n">${countCars(f)}</span></button>`).join('')}</div>
+  <div id="listbox">${carsList()}</div>`;
+}
+function carsList() {
+  const list = filterCars();
+  if (!list.length) return `<div class="empty">${ico('car')}<div class="b">No cars here</div><div class="small">Tap + to add a car, or paste a WhatsApp / Messenger message.</div><br><button class="btn red" onclick="quickAdd()">${ico('plus')} Add car</button></div>`;
+  return `<div class="grid">${list.map(c => `
+    <div class="carcard" onclick="openCar('${c.id}')">
+      <div class="ph" ${c.cover?`style="background-image:url('${thumb(c.cover)}')"`:''}>${c.cover?'':ico('car')}${statusPill(c.status)}<span class="code">${esc(c.code)}</span></div>
+      <div class="bd"><div class="t">${esc(carTitle(c))}</div><div class="s">${esc(carSub(c)||'—')}</div>
+      <div class="pr"><span class="price">${c.askPrice?`${lakh(c.askPrice)} <small>lakh</small>`:'<small>No price yet</small>'}</span>
+      <span class="muted tiny">${esc(c.deal||'')}${c.postStatus==='Posted'?' · Posted':c.postStatus==='To post'?' · To post':''}</span></div></div>
+    </div>`).join('')}</div>`;
+}
+
+/* ---------- car form ---------- */
+const CAR_FIELDS = [
+  {sec:'Car'},
+  {k:'make', l:'Brand', t:'list', o:MAKES},
+  {k:'model', l:'Model', t:'list', o:[].concat(...Object.values(MODELS))},
+  {k:'year', l:'Model year', t:'num', ph:'2016'},
+  {k:'regYear', l:'Registration year', t:'num', ph:'2019'},
+  {k:'color', l:'Color', t:'list', o:['White','Pearl White','Black','Silver','Grey','Red','Blue','Wine','Golden','Brown']},
+  {k:'cc', l:'Engine (cc)', t:'num', ph:'1500'},
+  {k:'fuel', l:'Fuel', t:'sel', o:FUELS},
+  {k:'km', l:'Mileage (km)', t:'num', ph:'85000'},
+  {k:'party', l:'Ownership', t:'sel', o:PARTY},
+  {k:'papers', l:'Papers', ph:'Tax token till 2027, fitness ok'},
+  {k:'area', l:'Area', t:'list', o:AREAS, full:true},
+  {sec:'Price (lakh taka)'},
+  {k:'askPrice', l:'Asking price', t:'num', ph:'14.2'},
+  {k:'offerPrice', l:'Our offer', t:'num', ph:'13.5'},
+  {sec:'Owner — private, never posted', priv:true},
+  {k:'ownerName', l:'Owner name'},
+  {k:'ownerPhone', l:'Phone / WhatsApp', t:'tel', ph:'01XXXXXXXXX'},
+  {k:'ownerLocation', l:'Address / where the car is', full:true},
+  {k:'mapLink', l:'Google Maps link (optional)', full:true, ph:'Paste a maps link'},
+  {sec:'Lead'},
+  {k:'source', l:'Came from', t:'sel', o:SOURCES},
+  {k:'deal', l:'Deal type', t:'sel', o:DEALS},
+  {k:'status', l:'Status', t:'sel', o:CAR_STATUS},
+  {k:'nextFollow', l:'Follow up on', t:'date'},
+  {k:'condition', l:'Condition notes', t:'area', full:true, ph:'Scratches, engine sound, AC, tyres...'},
+  {k:'notes', l:'Other notes', t:'area', full:true}
+];
+function fieldHTML(f, v) {
+  if (f.sec) return `<div class="fgt ${f.priv?'priv':''}">${f.priv?ico('lock','style="width:13px;height:13px"'):''}${f.sec}</div>`;
+  v = v ?? '';
+  const cls = f.full ? 'f full' : 'f';
+  let inp;
+  if (f.t === 'sel') inp = `<select class="inp" data-k="${f.k}">${f.blank===false?'':'<option value=""></option>'}${f.o.map(o => `<option value="${esc(o)}" ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  else if (f.t === 'area') inp = `<textarea class="inp" data-k="${f.k}" placeholder="${esc(f.ph||'')}">${esc(v)}</textarea>`;
+  else if (f.t === 'list') { const id = 'dl_'+f.k; inp = `<input class="inp" data-k="${f.k}" list="${id}" value="${esc(v)}" placeholder="${esc(f.ph||'')}" autocomplete="off"><datalist id="${id}">${f.o.map(o => `<option value="${esc(o)}">`).join('')}</datalist>`; }
+  else { const type = f.t==='num'?'text':f.t==='date'?'date':f.t==='time'?'time':f.t==='tel'?'tel':'text'; const im = f.t==='num'?'inputmode="decimal"':f.t==='tel'?'inputmode="tel"':''; inp = `<input class="inp" type="${type}" ${im} data-k="${f.k}" value="${esc(v)}" placeholder="${esc(f.ph||'')}">`; }
+  return `<label class="${cls}">${f.l}${inp}</label>`;
+}
+const formHTML = (fields, o) => `<div class="fg">${fields.map(f => fieldHTML(f, o[f.k])).join('')}</div>`;
+function readForm(root) { const o = {}; $$('[data-k]', root).forEach(i => o[i.dataset.k] = i.value.trim()); return o; }
+
+function carForm(car, prefill) {
+  const isNew = !car;
+  const o = Object.assign({ status: 'New', deal: 'We buy', source: 'WhatsApp', postStatus: 'Not planned' }, car || {}, prefill || {});
+  const sh = sheet({ title: isNew ? 'Add car' : 'Edit ' + carTitle(o), body: (prefill && prefill.rawMsg ? `<div class="note" style="margin-bottom:12px">Filled from the message. Check and fix anything wrong.</div>` : '') + formHTML(CAR_FIELDS, o) + `<div id="dupe"></div>`,
+    foot: `<button class="btn ghost" data-close>Cancel</button><button class="btn red" id="sv">${isNew?'Save car':'Save changes'}</button>` });
+  const ph = $('[data-k=ownerPhone]', sh);
+  const dupe = () => { const d = phoneDigits(ph.value); const hit = d.length > 9 && S.cars.find(c => c.id !== o.id && phoneDigits(c.ownerPhone) === d); $('#dupe', sh).innerHTML = hit ? `<div class="note" style="margin-top:12px;border-color:#5a3a0a;color:#ffd58a">This number already has a car: <b>${esc(hit.code)} ${esc(carTitle(hit))}</b> (${esc(hit.status)}). <a style="text-decoration:underline;cursor:pointer" onclick="closeTop();openCar('${hit.id}')">Open it</a></div>` : ''; };
+  ph.oninput = dupe; dupe();
+  const mk = $('[data-k=make]', sh), md = $('[data-k=model]', sh);
+  md.onchange = () => { if (!mk.value) { const m = Object.keys(MODELS).find(k => MODELS[k].some(x => x.toLowerCase() === md.value.toLowerCase())); if (m) mk.value = m; } };
+  $('#sv', sh).onclick = async () => {
+    const d = readForm(sh);
+    if (!d.model && !d.make) return toast('Add at least the brand or model', true);
+    const b = $('#sv', sh); b.disabled = true; b.textContent = isNew ? 'Saving + making Drive folder...' : 'Saving...';
+    try {
+      const obj = Object.assign({}, isNew ? { postStatus: 'Not planned', rawMsg: (prefill||{}).rawMsg || '' } : { id: o.id }, d);
+      const saved = await saveObj('cars', obj);
+      if (car && car.status !== saved.status) addLog('car', saved.id, 'Note', `Status: ${car.status||'New'} → ${saved.status}`);
+      if (isNew) addLog('car', saved.id, 'Note', `Added from ${saved.source||'—'}`);
+      closeTop(); render();
+      if (isNew) openCar(saved.id); else refreshCarSheet(saved.id);
+    } catch (e) { toast(e.message, true); b.disabled = false; b.textContent = 'Save'; }
+  };
+}
+
+/* ---------- car detail ---------- */
+let CUR = { car: null, tab: 'details', files: null };
+function openCar(id, tab) {
+  const c = carById(id); if (!c) return;
+  CUR = { car: id, tab: tab || 'details', files: null };
+  sheet({ id: 'carSheet', wide: true, tall: true, title: '', raw: true, body: '' });
+  drawCar();
+}
+function refreshCarSheet(id) { if ($('#carSheet') && CUR.car === id) drawCar(); }
+function drawCar() {
+  const c = carById(CUR.car); const box = $('#carSheet'); if (!c || !box) return;
+  const tabs = [['details','Details'],['media','Photos & video'],['post','Post'],['money','Money'],['log','History']];
+  const wa = c.ownerPhone ? waLink(c.ownerPhone, `Assalamu alaikum. Apnar ${carTitle(c)} gari ta niye Easy Cars CTG theke message dicchi.`) : '';
+  box.innerHTML = `
+    <div class="sh-h"><button class="iconbtn" data-close>${ico('back')}</button>
+      <div class="grow"><div class="tiny muted b">${esc(c.code)} · added ${ago(c.created)}${c.addedBy?' by '+esc(c.addedBy):''}</div><h3 style="margin:0">${esc(carTitle(c))}</h3></div>
+      <select class="inp" style="width:auto;height:38px" onchange="quickStatus('${c.id}',this.value)">${CAR_STATUS.map(s => `<option ${s===c.status?'selected':''}>${s}</option>`).join('')}</select></div>
+    <div class="actions">
+      ${c.ownerPhone?`<a class="btn sm" href="tel:${esc(c.ownerPhone)}">${ico('phone')} Call owner</a><a class="btn sm wa" href="${wa}" target="_blank" onclick="addLog('car','${c.id}','WhatsApp','Opened WhatsApp with owner')">${ico('wa')} WhatsApp</a>`:''}
+      ${mapLink(c)?`<a class="btn sm" href="${mapLink(c)}" target="_blank">${ico('pin')} Map</a>`:''}
+      <button class="btn sm" onclick="visitForm(null,'${c.id}')">${ico('cal')} Plan visit</button>
+      ${c.folderUrl?`<a class="btn sm" href="${c.folderUrl}" target="_blank">${ico('folder')} Drive</a>`:''}
+      <button class="btn sm" onclick="carForm(carById('${c.id}'))">${ico('edit')} Edit</button>
+    </div>
+    <div class="tabs">${tabs.map(([k,l]) => `<button class="${CUR.tab===k?'on':''}" onclick="CUR.tab='${k}';drawCar()">${l}</button>`).join('')}</div>
+    <div class="sh-b" id="carBody"></div>`;
+  bindClose(box.closest('.ov'));
+  const body = $('#carBody');
+  if (CUR.tab === 'details') body.innerHTML = carDetails(c);
+  if (CUR.tab === 'media') carMedia(c, body);
+  if (CUR.tab === 'post') carPost(c, body);
+  if (CUR.tab === 'money') carMoney(c, body);
+  if (CUR.tab === 'log') carLog(c, body);
+}
+async function quickStatus(id, st) {
+  const c = carById(id); const old = c.status;
+  try {
+    const extra = st === 'Listed' && c.postStatus === 'Not planned' ? { postStatus: 'To post' } : {};
+    if (st === 'Sold' && !c.soldDate) extra.soldDate = today();
+    await saveObj('cars', Object.assign({ id, status: st }, extra), true);
+    addLog('car', id, 'Note', `Status: ${old||'New'} → ${st}`);
+    toast(`${st} — ${STATUS_HINT[st]}`);
+    drawCar(); render();
+    if (st === 'Sold') { CUR.tab = 'money'; drawCar(); toast('Add the sale price in Money'); }
+  } catch (e) { toast(e.message, true); }
+}
+function kv(pairs) { const p = pairs.filter(x => x[1]); return p.length ? `<div class="kv">${p.map(([l,v]) => `<div><span>${l}</span><b>${esc(v)}</b></div>`).join('')}</div>` : ''; }
+function carDetails(c) {
+  const vs = S.visits.filter(v => v.carId === c.id).sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  const bs = buyersForCar(c);
+  return `
+  ${c.cover?`<div class="hero" style="background-image:url('${thumb(c.cover)}');border-radius:14px;margin-bottom:12px;height:200px"></div>`:''}
+  ${kv([['Brand',c.make],['Model',c.model],['Model year',c.year],['Registration',c.regYear],['Color',c.color],['Engine',c.cc?c.cc+' cc':''],['Fuel',c.fuel],['Mileage',c.km?km(c.km)+' km':''],['Ownership',c.party],['Papers',c.papers],['Area',c.area],['Asking',c.askPrice?lakh(c.askPrice)+' lakh':''],['Our offer',c.offerPrice?lakh(c.offerPrice)+' lakh':''],['Deal',c.deal],['Came from',c.source],['Follow up',c.nextFollow?fmtDate(c.nextFollow):'']]) || '<div class="note">No details yet. Tap Edit.</div>'}
+  <div class="box priv-box"><h4>${ico('lock')} Owner (private)</h4>
+    ${c.ownerName||c.ownerPhone||c.ownerLocation ? `<div class="b">${esc(c.ownerName||'—')}</div><div class="small muted">${esc(c.ownerPhone||'')}</div><div class="small" style="margin-top:4px">${esc(c.ownerLocation||'')}</div>` : '<div class="small muted">No owner info yet.</div>'}
+  </div>
+  ${c.condition?`<div class="box"><h4>${ico('clip')} Condition</h4><div class="small" style="white-space:pre-wrap">${esc(c.condition)}</div></div>`:''}
+  ${c.notes?`<div class="box"><h4>${ico('edit')} Notes</h4><div class="small" style="white-space:pre-wrap">${esc(c.notes)}</div></div>`:''}
+  <div class="box"><h4>${ico('target')} Buyers who want this car (${bs.length})</h4>
+    ${bs.length ? bs.map(b => `<div class="match"><div class="grow"><div class="b">${esc(b.name||'Buyer')} <span class="pill" style="color:${TEMP_COLOR[b.temp]||'#999'}"><i></i>${esc(b.temp||'')}</span></div><div class="small muted">Wants ${esc(b.wants||'any')} · ${budgetText(b)}</div></div>
+      ${sentBefore(c.id,b.id)?`<span class="small ok">${ico('check','style="width:14px;height:14px;vertical-align:-2px"')} Sent</span>`:''}
+      <button class="btn sm wa" onclick="sendCarToBuyer('${c.id}','${b.id}')">${ico('wa')} Send</button></div>`).join('') : '<div class="small muted">No matching buyers yet. Add buyers with the model and budget they want.</div>'}
+  </div>
+  <div class="box"><h4>${ico('cal')} Visits</h4>
+    ${vs.length ? vs.map(v => `<div class="match" style="cursor:pointer" onclick="visitForm(S.visits.find(x=>x.id==='${v.id}'))"><div class="grow"><div class="b">${fmtDate(v.date)} ${fmtTime(v.time)}</div><div class="small muted">${esc(v.purpose||'')} · ${esc(v.who||'')}</div></div><span class="pill">${esc(v.status)}</span></div>`).join('') : '<div class="small muted">No visits yet.</div>'}
+    <button class="btn sm" style="margin-top:8px" onclick="visitForm(null,'${c.id}')">${ico('plus')} Plan a visit</button>
+  </div>
+  ${c.rawMsg?`<details class="box"><summary class="small b" style="cursor:pointer">Original message</summary><div class="small muted" style="white-space:pre-wrap;margin-top:8px">${esc(c.rawMsg)}</div></details>`:''}
+  <div style="margin-top:18px;text-align:center"><button class="btn sm ghost" style="color:#ff6b6b" onclick="delCar('${c.id}')">${ico('trash')} Delete car</button></div>`;
+}
+async function delCar(id) {
+  const c = carById(id);
+  if (!await confirmBox(`Delete ${carTitle(c)}?`, 'It is removed from the CRM. Its Drive folder stays in Drive (delete it there if you want).', 'Delete')) return;
+  try { await call('remove', { kind: 'cars', id }); S.cars = S.cars.filter(x => x.id !== id); closeTop(); render(); toast('Deleted'); } catch (e) { toast(e.message, true); }
+}
+
+/* ---------- media (Drive) ---------- */
+async function carMedia(c, body) {
+  body.innerHTML = `<div class="note">Files are saved in Google Drive: <b>Easy Cars CRM › Cars › ${esc(c.code)}…</b>. Small files upload from here. Big videos (over 20 MB) go straight to Drive too.</div><div class="spin"></div>`;
+  try {
+    const f = CUR.files && CUR.files.car === c.id ? CUR.files : Object.assign(await call('files', { carId: c.id }), { car: c.id });
+    CUR.files = f;
+    if (CUR.tab !== 'media' || CUR.car !== c.id) return;
+    if (!c.folderUrl && f.folderUrl) { c.folderUrl = f.folderUrl; }
+    body.innerHTML = `<div class="row wrap" style="margin-bottom:6px"><div class="grow muted small">Tap a file to open it. Tap ★ to make a photo the car's cover.</div><a class="btn sm" href="${f.folderUrl}" target="_blank">${ico('folder')} Open folder</a></div>` +
+      f.subs.map(s => `<div class="box"><div class="row"><h4 class="grow" style="margin:0">${ico(s.name.includes('Video')||s.name.includes('Edit')?'video':s.name.includes('Papers')?'file':'img')} ${esc(s.name.slice(2))} <span class="muted small">(${s.files.length})</span></h4>
+        <label class="btn sm red">${ico('upload')} Upload<input type="file" multiple hidden accept="${s.name.includes('Papers')?'image/*,application/pdf':s.name.includes('Photo')?'image/*':'video/*,image/*'}" onchange="uploadFiles('${c.id}','${s.name}',this.files)"></label>
+        <a class="btn sm" href="${s.url}" target="_blank">${ico('ext')}</a></div>
+        ${s.files.length ? `<div class="thumbs">${s.files.map(fl => fileThumb(c, fl)).join('')}</div>` : `<div class="small muted" style="margin-top:6px">${s.name.startsWith('2')?'Polish photos in Gemini / ChatGPT (see the Post tab), then upload them here.':s.name.startsWith('4')?'Claude puts finished videos here.':'Nothing yet.'}</div>`}
+        <div class="upl small muted" data-sub="${s.name}"></div></div>`).join('');
+  } catch (e) { body.innerHTML = `<div class="note">Could not open Drive: ${esc(e.message)}</div>`; }
+}
+function fileThumb(c, f) {
+  const isImg = /^image\//.test(f.mime), isVid = /^video\//.test(f.mime);
+  return `<div class="th" onclick="openUrl('${f.url}')" ${isImg||isVid?`style="background-image:url('${thumb(f.id)}')"`:''}>
+    ${isImg?'':ico(isVid?'video':'file')}<span class="nm">${esc(f.name)}</span>
+    ${isImg?`<button class="star ${c.cover===f.id?'on':''}" title="Use as cover" onclick="event.stopPropagation();setCover('${c.id}','${f.id}')">${ico('star')}</button>`:''}</div>`;
+}
+async function setCover(carId, fileId) { try { await saveObj('cars', { id: carId, cover: fileId }, true); toast('Cover photo set'); drawCar(); render(); } catch (e) { toast(e.message, true); } }
+const b64 = file => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(file); });
+async function uploadFiles(carId, sub, files) {
+  files = [...files]; if (!files.length) return;
+  const st = $(`.upl[data-sub="${sub}"]`);
+  let done = 0;
+  for (const f of files) {
+    const label = `Uploading ${done+1} of ${files.length}: ${f.name}`;
+    if (st) st.textContent = label + '...';
+    try {
+      if (f.size < 20e6 || !LIVE) await call('upload', { carId, sub, name: f.name, mime: f.type, data: await b64(f) });
+      else await directUpload(f, await call('uploadTarget', { carId, sub }), p => { if (st) st.textContent = `${label} — ${p}%`; });
+      done++;
+    } catch (e) {
+      toast(`${f.name}: ${e.message}`, true);
+      if (st) st.innerHTML = `Upload failed. You can upload it in the Drive app instead: <a style="text-decoration:underline" target="_blank" href="${(CUR.files.subs.find(s=>s.name===sub)||{}).url}">open folder</a>`;
+    }
+  }
+  toast(`${done} file${done===1?'':'s'} uploaded`);
+  const c = carById(carId);
+  if (sub.startsWith('2') && done && c.photoStatus !== 'Done') saveObj('cars', { id: carId, photoStatus: 'Done' }, true);
+  if (sub.startsWith('1') && done && !c.photoStatus) saveObj('cars', { id: carId, photoStatus: 'Not started' }, true);
+  CUR.files = null; if (CUR.tab === 'media') drawCar();
+}
+function directUpload(file, t, onp) {
+  return new Promise(async (resolve, reject) => {
+    try {
+      const init = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', {
+        method: 'POST', headers: { 'Authorization': 'Bearer ' + t.token, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': file.type || 'application/octet-stream' },
+        body: JSON.stringify({ name: file.name, parents: [t.folderId] }) });
+      if (!init.ok) throw new Error('Drive refused (' + init.status + ')');
+      const loc = init.headers.get('Location'); if (!loc) throw new Error('No upload link from Drive');
+      const x = new XMLHttpRequest(); x.open('PUT', loc);
+      x.upload.onprogress = e => e.lengthComputable && onp && onp(Math.round(e.loaded / e.total * 100));
+      x.onload = () => x.status < 300 ? resolve() : reject(new Error('Upload failed (' + x.status + ')'));
+      x.onerror = () => reject(new Error('Network error'));
+      x.send(file);
+    } catch (e) { reject(e); }
+  });
+}
+
+/* ---------- post: caption, photo polish, video brief ---------- */
+const PARTY_BN = { 'First party': 'ফার্স্ট পার্টি', 'Second party': 'সেকেন্ড পার্টি', 'Third party+': 'থার্ড পার্টি' };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const tagify = s => String(s||'').replace(/[^A-Za-z0-9]/g, '');
+function hashtags(c) { return ['#EasyCarsCTG', '#ChattogramCars', '#UsedCarBD', c.model ? '#' + tagify(c.make) + tagify(c.model) : '', c.model ? '#' + tagify(c.model) : '', '#CarForSale', '#গাড়ি_বিক্রি'].filter(Boolean).join(' '); }
+function captionFor(c, style) {
+  const T = carTitle(c), ph = S.settings.phone || '01876-210508';
+  const price = c.askPrice ? `${lakh(c.askPrice)} লাখ টাকা` : 'ইনবক্সে জানুন';
+  if (style === 'en') return [
+    pick([`🚗 ${T} for sale!`, `🔥 Checked & ready: ${T}`, `✨ Clean ${T} up for grabs`]), '',
+    c.regYear && `📅 Registration: ${c.regYear}`, c.color && `🎨 Color: ${c.color}`, c.cc && `⚙️ Engine: ${c.cc} cc`, c.fuel && `⛽ Fuel: ${c.fuel}`,
+    c.km && `🛣️ Driven: ${km(c.km)} km`, c.party && `👤 ${c.party}`, c.papers && `📄 Papers: ${c.papers}`,
+    `💰 Price: ${c.askPrice ? lakh(c.askPrice) + ' lakh' : 'ask in inbox'}`, c.area && `📍 Location: ${c.area}, Chattogram`, '',
+    '🔍 Every car fully checked before we buy or sell.', `📞 Call / WhatsApp: ${ph}`, '💬 Inbox us for photos, video and test drive.', '', hashtags(c)
+  ].filter(x => x !== false && x !== undefined && x !== null && x !== 0 && x !== '0').join('\n').replace(/\n{3,}/g, '\n\n');
+  if (style === 'short') return [
+    pick([`🚗 ${T} বিক্রি হবে`, `🔥 ${T} — চেক করা, রেডি`, `✨ ${T} এখন বিক্রির জন্য`]),
+    [c.regYear && `রেজি: ${c.regYear}`, c.km && `${km(c.km)} কিমি`, c.fuel].filter(Boolean).join(' | '),
+    `💰 ${price}${c.area ? ' | 📍 ' + c.area : ''}`,
+    `📞 কল / WhatsApp: ${ph}`, '', hashtags(c)
+  ].filter(Boolean).join('\n');
+  return [
+    pick([`🚗 ${T} বিক্রি হবে!`, `🔥 চেক করা ${T} — একদম রেডি টু ড্রাইভ!`, `✨ ফ্রেশ কন্ডিশনের ${T} বিক্রয় হবে`, `🚘 দারুণ কন্ডিশনের ${T} এখন বিক্রির জন্য`]), '',
+    c.year && `📅 মডেল: ${c.year}${c.regYear ? ' | রেজিস্ট্রেশন: ' + c.regYear : ''}`,
+    !c.year && c.regYear && `📅 রেজিস্ট্রেশন: ${c.regYear}`,
+    c.color && `🎨 কালার: ${c.color}`, c.cc && `⚙️ ইঞ্জিন: ${c.cc} সিসি`, c.fuel && `⛽ ফুয়েল: ${c.fuel}`,
+    c.km && `🛣️ চলেছে: ${km(c.km)} কিমি`, c.party && `👤 ${PARTY_BN[c.party] || c.party}`, c.papers && `📄 কাগজপত্র: ${c.papers}`,
+    `💰 দাম: ${price}`, c.area && `📍 লোকেশন: ${c.area}, চট্টগ্রাম`, '',
+    pick(['✅ প্রতিটা গাড়ি শতভাগ চেক করে ক্রয়-বিক্রয় করা হয়', '✅ স্ক্যানার আর চেকলিস্ট দিয়ে পুরোপুরি চেক করা', '✅ চেক করা গাড়ি, ঝামেলামুক্ত ডিল']),
+    `📞 কল / WhatsApp: ${ph}`, pick(['💬 ছবি, ভিডিও আর টেস্ট ড্রাইভের জন্য ইনবক্স করুন', '💬 আগ্রহী হলে এখনই ইনবক্স করুন', '💬 বিস্তারিত জানতে কমেন্ট বা ইনবক্স করুন']), '', hashtags(c)
+  ].filter(Boolean).join('\n').replace(/\n{3,}/g, '\n\n');
+}
+function polishPrompt(c) {
+  return `Polish this photo of a used ${carTitle(c)}${c.color ? ' (' + c.color + ')' : ''} for a car sale post on Facebook.
+Keep the car exactly as it is: same model, same color, same wheels, same body. Do not add or remove parts, and do not hide real scratches or dents (buyers will see the car).
+Fix only: brightness and exposure, white balance, sharpness, straighten the angle, and clean up messy things in the background (trash, people, other number plates).
+Blur or cover the number plate.
+Make it look like a clean, natural, high-quality phone photo. No text, no logo, no filters, no cartoon look. Same size and framing.`;
+}
+function videoPrompt(c, b) {
+  const ph = S.settings.phone || '01876-210508';
+  const folder = `${c.code} - ${carTitle(c)}${c.area ? ' (' + c.area + ')' : ''}`;
+  return `Easy Cars CTG — edit a video for car ${c.code}: ${carTitle(c)}
+
+Type: ${b.type}
+Footage: Google Drive › Easy Cars CRM › Cars › ${folder} › 3 Videos
+Folder link: ${c.folderUrl || '(open the car in the CRM)'}
+Put the finished video in "4 Final Edits" in the same car folder, then tell me.
+
+Car details for the text cards:
+${b.cards}
+
+What to show / which clips: ${b.clips || 'pick the best smooth POV and walkaround parts'}
+Music: ${b.music}
+Extra notes: ${b.notes || '—'}
+
+Rules: hide every number plate, no faces, never show the seller's name, phone or address. End card = Easy Cars CTG logo + ${ph} with the WhatsApp icon.`;
+}
+function defaultCards(c) {
+  return [carTitle(c), c.regYear && `Registration ${c.regYear}`, c.color, c.cc && `${c.cc} cc`, c.fuel, c.km && `${km(c.km)} km`, c.party, c.papers && `Papers: ${c.papers}`, c.askPrice && `Price ${lakh(c.askPrice)} lakh`, c.area].filter(Boolean).map(x => '- ' + x).join('\n');
+}
+function segHTML(id, opts, val) { return `<div class="seg" id="${id}">${opts.map(o => `<button type="button" class="${o===val?'on':''}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`; }
+function bindSeg(root, id, fn) { $$(`#${id} button`, root).forEach(b => b.onclick = () => { $$(`#${id} button`, root).forEach(x => x.classList.remove('on')); b.classList.add('on'); fn && fn(b.dataset.v); }); }
+const segVal = (root, id) => ($(`#${id} .on`, root) || {}).dataset?.v || '';
+
+function carPost(c, body) {
+  const brief = (() => { try { return JSON.parse(c.brief || '{}'); } catch (e) { return {}; } })();
+  body.innerHTML = `
+  <div class="box" style="margin-top:0"><h4>${ico('post')} Post status</h4>
+    ${segHTML('pst', POST, c.postStatus || 'Not planned')}
+    <div class="fg" style="margin-top:10px"><label class="f">Posted on<input class="inp" type="date" id="pdate" value="${esc(c.postDate||'')}"></label><label class="f">Post link<input class="inp" id="plink" value="${esc(c.postLink||'')}" placeholder="facebook.com/..."></label></div>
+  </div>
+
+  <div class="box"><h4>${ico('spark')} Caption</h4>
+    <div class="row wrap" style="margin-bottom:10px">
+      <button class="btn sm" data-cap="bn">বাংলা (full)</button><button class="btn sm" data-cap="short">Short</button><button class="btn sm" data-cap="en">English</button>
+      <button class="btn sm red" id="aicap">${ico('spark')} AI write</button></div>
+    <textarea class="inp bn" id="cap" style="min-height:260px">${esc(c.caption || captionFor(c, 'bn'))}</textarea>
+    <div class="row" style="margin-top:10px"><button class="btn sm" onclick="copy($('#cap').value)">${ico('copy')} Copy</button><button class="btn sm red" id="capsave">${ico('check')} Save caption</button>
+    <span class="muted tiny grow" style="text-align:right">Tap a style again for a new version</span></div>
+    <div class="tiny muted" style="margin-top:6px">Never includes the owner's name, phone or address.</div>
+  </div>
+
+  <div class="box"><h4>${ico('img')} Photo polish (Gemini / ChatGPT)</h4>
+    <div class="step"><b>1</b><div>Upload the raw photos in <a style="text-decoration:underline;cursor:pointer" onclick="CUR.tab='media';drawCar()">Photos & video</a> → Original Photos.</div></div>
+    <div class="step"><b>2</b><div>Copy this prompt, open Gemini or ChatGPT, attach a photo and paste.</div></div>
+    <div class="copybox" id="pp">${esc(polishPrompt(c))}</div>
+    <div class="row wrap" style="margin-top:10px"><button class="btn sm" onclick="copy($('#pp').textContent)">${ico('copy')} Copy prompt</button>
+      <a class="btn sm" href="https://gemini.google.com/app" target="_blank">${ico('ext')} Gemini</a><a class="btn sm" href="https://chatgpt.com/" target="_blank">${ico('ext')} ChatGPT</a></div>
+    <div class="step" style="margin-top:12px"><b>3</b><div>Save the result and upload it to Polished Photos. Tick done here:</div></div>
+    ${segHTML('phs', WORK, c.photoStatus || 'Not started')}
+  </div>
+
+  <div class="box"><h4>${ico('video')} Video edit (send to Claude)</h4>
+    <div class="small muted" style="margin-bottom:10px">Upload the clips in Photos & video → Videos. Fill this, then paste the prompt in a Claude chat. Claude edits it and puts it in Final Edits.</div>
+    <label class="f">Video type</label>${segHTML('vtype', ['Sell reel (text cards + music)', 'Walkaround review', 'Intro reel (my voice)'], brief.type || 'Sell reel (text cards + music)')}
+    <div class="fg" style="margin-top:10px">
+      <label class="f full">Text cards (edit if needed)<textarea class="inp" id="vcards" style="min-height:150px">${esc(brief.cards || defaultCards(c))}</textarea></label>
+      <label class="f full">What to show / which clips<textarea class="inp" id="vclips" placeholder="e.g. start with the front, show the engine and the clean interior">${esc(brief.clips||'')}</textarea></label>
+      <label class="f">Music<select class="inp" id="vmusic">${['Energetic (trending style)','Calm','No music — I add a trending song in the FB app'].map(o => `<option ${o===brief.music?'selected':''}>${o}</option>`).join('')}</select></label>
+      <label class="f">Extra notes<input class="inp" id="vnotes" value="${esc(brief.notes||'')}"></label>
+    </div>
+    <button class="btn red full" style="margin-top:12px" id="vgo">${ico('copy')} Save brief & copy Claude prompt</button>
+    <div style="margin-top:10px">${segHTML('vst', ['Not started','Brief sent','Editing','Done'], c.videoStatus || 'Not started')}</div>
+  </div>`;
+
+  let lastStyle = '';
+  $$('[data-cap]', body).forEach(b => b.onclick = () => { $('#cap').value = captionFor(c, b.dataset.cap); lastStyle = b.dataset.cap; });
+  $('#aicap').onclick = async () => {
+    if (!S.settings.hasAi) return confirmBox('AI captions need a free Gemini key', 'Get a free key at aistudio.google.com → "Get API key", then paste it in Settings. Until then, use the ready-made Bangla / Short / English styles — they work without any key.', 'Open Settings').then(ok => ok && openSettings());
+    const b = $('#aicap'); b.disabled = true; b.innerHTML = 'Writing...';
+    try {
+      const facts = defaultCards(c);
+      const r = await call('aiCaption', { prompt: `Write one Facebook sell-post caption in Bangla (Bengali script) for "Easy Cars CTG", a used car page in Chattogram, Bangladesh. Style: catchy first line, then one fact per short line, each line starting with a fitting emoji, then a call to action with the phone ${S.settings.phone} (call / WhatsApp), then 5-7 hashtags including #EasyCarsCTG. Keep car words like model names, Octane, CNG in English. Mention that every car is fully checked. Never invent facts. Never include the seller's name, phone or exact address. Output only the caption.\n\nCar facts:\n${facts}` });
+      $('#cap').value = r.text;
+    } catch (e) { toast(e.message, true); }
+    b.disabled = false; b.innerHTML = ico('spark') + ' AI write';
+  };
+  $('#capsave').onclick = async () => { try { await saveObj('cars', { id: c.id, caption: $('#cap').value }); } catch (e) { toast(e.message, true); } };
+  bindSeg(body, 'pst', async v => {
+    const o = { id: c.id, postStatus: v };
+    if (v === 'Posted') { o.postDate = $('#pdate').value || today(); $('#pdate').value = o.postDate; if (['Bought','Checked','Talking','Visit set','New'].includes(c.status)) o.status = 'Listed'; }
+    try { await saveObj('cars', o, true); toast('Post: ' + v); if (v === 'Posted') addLog('car', c.id, 'Note', 'Posted on the page'); render(); } catch (e) { toast(e.message, true); }
+  });
+  $('#pdate').onchange = () => saveObj('cars', { id: c.id, postDate: $('#pdate').value }, true);
+  $('#plink').onchange = () => saveObj('cars', { id: c.id, postLink: $('#plink').value }, true).then(() => toast('Link saved'));
+  bindSeg(body, 'phs', v => saveObj('cars', { id: c.id, photoStatus: v }, true).then(() => toast('Photos: ' + v)));
+  bindSeg(body, 'vst', v => saveObj('cars', { id: c.id, videoStatus: v }, true).then(() => toast('Video: ' + v)));
+  bindSeg(body, 'vtype');
+  $('#vgo').onclick = async () => {
+    const b = { type: segVal(body, 'vtype'), cards: $('#vcards').value, clips: $('#vclips').value, music: $('#vmusic').value, notes: $('#vnotes').value };
+    const prompt = videoPrompt(carById(c.id), b);
+    await copy(prompt);
+    const btn = $('#vgo'); btn.disabled = true; btn.textContent = 'Saving brief to Drive...';
+    try {
+      await call('saveBrief', { carId: c.id, text: prompt });
+      await saveObj('cars', { id: c.id, brief: JSON.stringify(b), videoStatus: 'Brief sent' }, true);
+      addLog('car', c.id, 'Note', 'Video brief sent to Claude');
+      toast('Prompt copied — paste it in Claude');
+      drawCar();
+    } catch (e) { toast(e.message, true); btn.disabled = false; }
+  };
+}
+
+/* ---------- money ---------- */
+function carMoney(c, body) {
+  const fields = [
+    {sec:'Buying'},
+    {k:'askPrice', l:'Owner asked (lakh)', t:'num'}, {k:'offerPrice', l:'Our offer (lakh)', t:'num'},
+    {k:'buyPrice', l:'We paid (lakh)', t:'num'}, {k:'repairCost', l:'Other costs (lakh)', t:'num', ph:'repair, papers, transport'},
+    {sec:'Selling'},
+    {k:'salePrice', l:'Sold for (lakh)', t:'num'}, {k:'commission', l:'Commission (lakh)', t:'num', ph:'if selling for owner'},
+    {k:'soldDate', l:'Sold on', t:'date'},
+    {k:'buyerId', l:'Sold to', t:'sel', o:S.buyers.map(b => b.id)}
+  ];
+  body.innerHTML = `<div id="pbox"></div>${formHTML(fields, c)}<button class="btn red full" style="margin-top:14px" id="msave">Save</button>`;
+  const sel = $('[data-k=buyerId]', body);
+  $$('option', sel).forEach(o => { if (o.value) { const b = buyerById(o.value); o.textContent = b ? `${b.name} (${b.phone||''})` : o.value; } });
+  const upd = () => {
+    const d = Object.assign({}, c, readForm(body), { status: 'Sold' });
+    const p = carProfit(d);
+    const show = num(d.salePrice) || num(d.commission);
+    $('#pbox').innerHTML = `<div class="card profit" style="margin-bottom:12px"><div class="grow"><div class="muted small">${c.deal==='We buy'?'Profit = sold − paid − costs':'Profit = commission − costs'}</div><div class="v" style="color:${p<0?'#ff6b6b':'var(--tx)'}">${show ? '৳ ' + lakh(p) + ' lakh' : '—'}</div></div>
+      ${show ? `<div>${S.names.map(n => `<div class="small"><span class="muted">${esc(n)}:</span> <b>৳ ${lakh(p/S.names.length)} lakh</b></div>`).join('')}</div>` : ''}</div>`;
+  };
+  $$('[data-k]', body).forEach(i => i.oninput = upd); upd();
+  $('#msave').onclick = async () => {
+    const d = readForm(body); d.id = c.id;
+    if ((num(d.salePrice) || num(d.commission)) && c.status !== 'Sold' && await confirmBox('Mark this car as Sold?', 'You added a sale amount.', 'Yes, sold')) { d.status = 'Sold'; d.soldDate = d.soldDate || today(); }
+    try {
+      await saveObj('cars', d);
+      if (d.buyerId) { const b = buyerById(d.buyerId); if (b && b.status !== 'Bought') await saveObj('buyers', { id: b.id, status: 'Bought', boughtCarId: c.id }, true); }
+      drawCar(); render();
+    } catch (e) { toast(e.message, true); }
+  };
+}
+
+/* ---------- history log ---------- */
+const CH_ICON = { WhatsApp: 'wa', Messenger: 'msg', Call: 'phone', Visit: 'pin', Note: 'edit' };
+function logList(items) {
+  if (!items.length) return '<div class="small muted" style="padding:10px 0">Nothing yet.</div>';
+  return items.sort((a,b) => (b.created||'').localeCompare(a.created||'')).map(l => {
+    const other = l.refId2 ? (carById(l.refId2) || buyerById(l.refId2)) : null;
+    return `<div class="logi"><div class="dot">${ico(CH_ICON[l.channel] || 'edit')}</div><div class="grow"><div class="small">${esc(l.text)}${other ? ` <span class="muted">· ${esc(other.name || carTitle(other))}</span>` : ''}</div><div class="tiny muted">${esc(l.channel)} · ${ago(l.created)}${l.addedBy ? ' · ' + esc(l.addedBy) : ''}</div></div></div>`;
+  }).join('');
+}
+function logComposer(kind, id) {
+  return `<div class="box" style="margin-top:0"><h4>${ico('edit')} Add to history</h4>${segHTML('lch', CHANNELS, 'WhatsApp')}
+    <textarea class="inp" id="ltext" style="min-height:70px;margin-top:10px" placeholder="What happened? e.g. Owner said 13.8 is final"></textarea>
+    <div class="row" style="margin-top:8px"><label class="f" style="flex-direction:row;align-items:center;gap:8px">Follow up on <input class="inp" type="date" id="lnext" style="width:auto;height:38px"></label><span class="grow"></span><button class="btn sm red" id="ladd">Add</button></div></div>`;
+}
+function bindComposer(root, kind, id, redraw) {
+  bindSeg(root, 'lch');
+  $('#ladd', root).onclick = async () => {
+    const t = $('#ltext', root).value.trim(); if (!t) return toast('Write something first', true);
+    await addLog(kind, id, segVal(root, 'lch'), t);
+    const n = $('#lnext', root).value;
+    if (n) await saveObj(kind === 'car' ? 'cars' : 'buyers', { id, nextFollow: n }, true);
+    toast('Added'); redraw();
+  };
+}
+function carLog(c, body) {
+  body.innerHTML = logComposer('car', c.id) + `<div style="margin-top:12px">${logList(S.log.filter(l => l.refId === c.id || l.refId2 === c.id))}</div>`;
+  bindComposer(body, 'car', c.id, () => drawCar());
+}
+
+/* =====================================================================
+   BUYERS
+   ===================================================================== */
+const budgetText = b => num(b.budgetMin) && num(b.budgetMax) ? `${lakh(b.budgetMin)}–${lakh(b.budgetMax)} lakh` : num(b.budgetMax) ? `up to ${lakh(b.budgetMax)} lakh` : num(b.budgetMin) ? `from ${lakh(b.budgetMin)} lakh` : 'budget ?';
+function buyerItem(b, sub) {
+  const n = carsForBuyer(b).length;
+  return `<div class="item" onclick="openBuyer('${b.id}')"><div class="ic" style="background:${TEMP_COLOR[b.temp]||'#333'}22;color:${TEMP_COLOR[b.temp]||'#999'}"><b>${esc((b.name||'?').trim()[0]||'?').toUpperCase()}</b></div>
+    <div class="grow"><div class="t">${esc(b.name||'Buyer')}</div><div class="s">${esc(sub || `${b.wants||'Any car'} · ${budgetText(b)}`)}</div></div>
+    ${n && b.status==='Looking' ? `<span class="pill" style="background:var(--redbg);color:#ff8a8a">${n} match${n>1?'es':''}</span>` : `<span class="pill" style="color:${TEMP_COLOR[b.temp]||'#999'}"><i></i><span style="color:var(--tx)">${esc(b.status==='Looking'?(b.temp||''):b.status)}</span></span>`}</div>`;
+}
+const BUYER_FILTERS = ['Looking','Hot','Has matches','Bought','Lost','All'];
+function filterBuyers() {
+  const f = S.buyerFilter, q = S.bq.trim().toLowerCase();
+  return S.buyers.filter(b => {
+    if (f === 'Looking' && b.status !== 'Looking') return false;
+    if (f === 'Hot' && !(b.temp === 'Hot' && b.status === 'Looking')) return false;
+    if (f === 'Has matches' && !carsForBuyer(b).length) return false;
+    if ((f === 'Bought' || f === 'Lost') && b.status !== f) return false;
+    if (q) { const hay = [b.name,b.phone,b.wants,b.area,b.notes,b.source].join(' ').toLowerCase(); if (!q.split(/\s+/).every(w => hay.includes(w))) return false; }
+    return true;
+  }).sort((a,b) => (TEMP.indexOf(a.temp) - TEMP.indexOf(b.temp)) || (b.updated||'').localeCompare(a.updated||''));
+}
+function buyersView() {
+  return `<div class="search">${ico('search')}<input id="bq" placeholder="Search name, phone, model..." value="${esc(S.bq)}"></div>
+  <div class="chips">${BUYER_FILTERS.map(f => { const o=S.buyerFilter, q=S.bq; S.buyerFilter=f; S.bq=''; const n=filterBuyers().length; S.buyerFilter=o; S.bq=q; return `<button class="chip ${S.buyerFilter===f?'on':''}" onclick="S.buyerFilter='${f}';render()">${f}<span class="n">${n}</span></button>`; }).join('')}</div>
+  <div id="listbox">${buyersList()}</div>`;
+}
+function buyersList() {
+  const l = filterBuyers();
+  if (!l.length) return `<div class="empty">${ico('users')}<div class="b">No buyers here</div><div class="small">When someone asks "ki ki gari ache?", add them with the model and budget they want.<br>The CRM then shows which cars fit them.</div><br><button class="btn red" onclick="buyerForm()">${ico('plus')} Add buyer</button></div>`;
+  return `<div class="list">${l.map(b => buyerItem(b)).join('')}</div>`;
+}
+const BUYER_FIELDS = [
+  {sec:'Buyer'},
+  {k:'name', l:'Name'}, {k:'phone', l:'Phone / WhatsApp', t:'tel', ph:'01XXXXXXXXX'},
+  {k:'source', l:'Came from', t:'sel', o:SOURCES}, {k:'area', l:'Area', t:'list', o:AREAS},
+  {sec:'What they want'},
+  {k:'wants', l:'Models (comma separated)', full:true, ph:'Axio, Fielder, Premio', t:'list', o:[].concat(...Object.values(MODELS))},
+  {k:'budgetMin', l:'Budget from (lakh)', t:'num', ph:'10'}, {k:'budgetMax', l:'Budget up to (lakh)', t:'num', ph:'15'},
+  {k:'yearMin', l:'Year from', t:'num', ph:'2012'}, {k:'fuel', l:'Fuel', t:'sel', o:['Any'].concat(FUELS)},
+  {sec:'Status'},
+  {k:'temp', l:'How serious', t:'sel', o:TEMP}, {k:'status', l:'Status', t:'sel', o:BSTATUS},
+  {k:'nextFollow', l:'Follow up on', t:'date'},
+  {k:'notes', l:'Notes', t:'area', full:true}
+];
+function buyerForm(b, prefill) {
+  const isNew = !b;
+  const o = Object.assign({ temp: 'Warm', status: 'Looking', source: 'WhatsApp', fuel: 'Any' }, b || {}, prefill || {});
+  const sh = sheet({ title: isNew ? 'Add buyer' : 'Edit ' + (o.name || 'buyer'), body: formHTML(BUYER_FIELDS, o) + '<div id="dupe"></div>', foot: `<button class="btn ghost" data-close>Cancel</button><button class="btn red" id="sv">Save buyer</button>` });
+  const ph = $('[data-k=phone]', sh);
+  const dupe = () => { const d = phoneDigits(ph.value); const hit = d.length > 9 && S.buyers.find(x => x.id !== o.id && phoneDigits(x.phone) === d); $('#dupe', sh).innerHTML = hit ? `<div class="note" style="margin-top:12px;border-color:#5a3a0a;color:#ffd58a">This number is already saved: <b>${esc(hit.name)}</b>. <a style="text-decoration:underline;cursor:pointer" onclick="closeTop();openBuyer('${hit.id}')">Open</a></div>` : ''; };
+  ph.oninput = dupe; dupe();
+  $('#sv', sh).onclick = async () => {
+    const d = readForm(sh); if (!d.name && !d.phone) return toast('Add a name or phone', true);
+    const btn = $('#sv', sh); btn.disabled = true;
+    try { const saved = await saveObj('buyers', Object.assign(isNew ? {} : { id: o.id }, d)); closeTop(); render(); if (isNew) openBuyer(saved.id); else if ($('#buyerSheet')) drawBuyer(saved.id); }
+    catch (e) { toast(e.message, true); btn.disabled = false; }
+  };
+}
+let CURB = '';
+function openBuyer(id) { CURB = id; sheet({ id: 'buyerSheet', wide: true, tall: true, raw: true, body: '' }); drawBuyer(id); }
+function drawBuyer(id) {
+  const b = buyerById(id), box = $('#buyerSheet'); if (!b || !box) return;
+  const cs = carsForBuyer(b);
+  box.innerHTML = `
+    <div class="sh-h"><button class="iconbtn" data-close>${ico('back')}</button><div class="grow"><div class="tiny muted b">Buyer · added ${ago(b.created)}${b.addedBy?' by '+esc(b.addedBy):''}</div><h3 style="margin:0">${esc(b.name||'Buyer')}</h3></div>
+      <select class="inp" style="width:auto;height:38px" onchange="saveObj('buyers',{id:'${b.id}',status:this.value}).then(()=>{drawBuyer('${b.id}');render()})">${BSTATUS.map(s => `<option ${s===b.status?'selected':''}>${s}</option>`).join('')}</select></div>
+    <div class="actions">
+      ${b.phone?`<a class="btn sm" href="tel:${esc(b.phone)}">${ico('phone')} Call</a><a class="btn sm wa" target="_blank" href="${waLink(b.phone,'')}">${ico('wa')} WhatsApp</a>`:''}
+      <button class="btn sm" onclick="buyerForm(buyerById('${b.id}'))">${ico('edit')} Edit</button>
+      <button class="btn sm" onclick="copy(stockList(buyerById('${b.id}')))">${ico('copy')} Copy car list</button>
+    </div>
+    <div class="sh-b">
+      ${kv([['Wants',b.wants||'Any car'],['Budget',budgetText(b)],['Year from',b.yearMin],['Fuel',b.fuel],['Area',b.area],['How serious',b.temp],['Came from',b.source],['Phone',b.phone],['Follow up',b.nextFollow?fmtDate(b.nextFollow):'']])}
+      ${b.notes?`<div class="box"><h4>${ico('edit')} Notes</h4><div class="small" style="white-space:pre-wrap">${esc(b.notes)}</div></div>`:''}
+      <div class="box"><h4>${ico('target')} Cars that fit (${cs.length})</h4>
+        ${cs.length ? cs.map(c => `<div class="match"><div class="ic" style="width:48px;height:40px;border-radius:9px;background:#0f0f12 center/cover;${c.cover?`background-image:url('${thumb(c.cover)}')`:''}"></div><div class="grow" style="cursor:pointer" onclick="openCar('${c.id}')"><div class="b">${esc(carTitle(c))}</div><div class="small muted">${lakh(c.askPrice)||'?'} lakh · ${esc(carSub(c))}</div></div>
+          ${sentBefore(c.id,b.id)?`<span class="small ok">${ico('check','style="width:14px;height:14px;vertical-align:-2px"')} Sent</span>`:''}<button class="btn sm wa" onclick="sendCarToBuyer('${c.id}','${b.id}')">${ico('wa')} Send</button></div>`).join('') : `<div class="small muted">No car fits yet. When you add or list one that fits, it shows up here and on Home.</div>`}
+      </div>
+      <div class="sec-h"><h3>History</h3></div>
+      <div id="blog"></div>
+      <div style="margin-top:18px;text-align:center"><button class="btn sm ghost" style="color:#ff6b6b" onclick="delBuyer('${b.id}')">${ico('trash')} Delete buyer</button></div>
+    </div>`;
+  bindClose(box.closest('.ov'));
+  const lb = $('#blog');
+  lb.innerHTML = logComposer('buyer', b.id) + `<div style="margin-top:12px">${logList(S.log.filter(l => l.refId === b.id || l.refId2 === b.id))}</div>`;
+  bindComposer(lb, 'buyer', b.id, () => drawBuyer(b.id));
+}
+function stockList(b) {
+  const cs = (b ? carsForBuyer(b) : []).length ? carsForBuyer(b) : S.cars.filter(c => c.status === 'Listed');
+  return `Assalamu alaikum${b && b.name ? ' ' + b.name + ' bhai' : ''}. Easy Cars CTG te ekhon ei gari gula ache:\n\n` +
+    cs.map((c, i) => `${i+1}. ${carTitle(c)}${c.regYear?' (reg '+c.regYear+')':''} — ${[c.km?km(c.km)+' km':'', c.fuel].filter(Boolean).join(', ')} — ${c.askPrice?lakh(c.askPrice)+' lakh':'price inbox'}`).join('\n') +
+    `\n\nKonta dekhte chan bolben, chobi/video pathiye dibo. Protita gari 100% check kora.`;
+}
+async function sendCarToBuyer(carId, buyerId) {
+  const c = carById(carId), b = buyerById(buyerId);
+  if (!b.phone) return toast('This buyer has no phone number', true);
+  const text = `Assalamu alaikum${b.name ? ' ' + b.name + ' bhai' : ''}. Apnar budget e ekta gari ache: ${carTitle(c)}${c.regYear ? ', reg ' + c.regYear : ''}${c.km ? ', ' + km(c.km) + ' km' : ''}${c.fuel ? ', ' + c.fuel : ''}. Dam ${c.askPrice ? lakh(c.askPrice) + ' lakh' : 'inbox e janabo'}.${c.postLink ? '\nPost: ' + c.postLink : ''}\nChobi ar video pathabo? Gari ta amra puro check kore nicchi. - Easy Cars CTG`;
+  window.open(waLink(b.phone, text), '_blank');
+  await addLog('buyer', buyerId, 'WhatsApp', `Sent ${c.code} ${carTitle(c)}`, carId);
+  toast('Logged: sent to ' + (b.name || 'buyer'));
+  if ($('#buyerSheet')) drawBuyer(buyerId);
+  if ($('#carSheet')) drawCar();
+  if (S.view === 'home') render();
+}
+async function delBuyer(id) {
+  if (!await confirmBox('Delete this buyer?', 'This cannot be undone.', 'Delete')) return;
+  try { await call('remove', { kind: 'buyers', id }); S.buyers = S.buyers.filter(x => x.id !== id); closeTop(); render(); toast('Deleted'); } catch (e) { toast(e.message, true); }
+}
+
+/* =====================================================================
+   VISITS
+   ===================================================================== */
+function visitItem(v) {
+  const c = carById(v.carId) || {};
+  const d = new Date((v.date||today()) + 'T00:00:00');
+  return `<div class="item" onclick="openVisit('${v.id}')"><div class="datebox"><b>${d.getDate()}</b><span>${MONTHS[d.getMonth()]}</span></div>
+    <div class="grow"><div class="t">${esc(carTitle(c))}</div><div class="s">${fmtDate(v.date)}${v.time?' · '+fmtTime(v.time):''} · ${esc(v.purpose||'')} · ${esc(c.area||c.ownerLocation||'')}</div></div>
+    <span class="pill">${esc(v.who||'')}</span></div>`;
+}
+function visitsView() {
+  const t = today();
+  const days = Array.from({ length: 14 }, (_, i) => addDays(t, i));
+  const planned = S.visits.filter(v => v.status === 'Planned');
+  let list;
+  if (S.visitMode === 'past') list = S.visits.filter(v => v.status !== 'Planned' || v.date < t).sort((a,b) => (b.date+b.time).localeCompare(a.date+a.time));
+  else list = planned.filter(v => S.visitDay ? v.date === S.visitDay : v.date >= t).sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time));
+  const late = planned.filter(v => v.date < t);
+  const groups = {};
+  list.forEach(v => (groups[v.date] = groups[v.date] || []).push(v));
+  return `
+  <div class="strip">${days.map(d => { const dt = new Date(d+'T00:00:00'); return `<div class="day ${d===t?'today':''} ${planned.some(v=>v.date===d)?'has':''} ${S.visitDay===d?'on':''}" onclick="S.visitMode='upcoming';S.visitDay=S.visitDay==='${d}'?'':'${d}';render()"><span>${DAYS[dt.getDay()]}</span><b>${dt.getDate()}</b><i></i></div>`; }).join('')}</div>
+  <div class="row" style="margin-bottom:12px"><div class="chips grow" style="padding:0">
+    <button class="chip ${S.visitMode==='upcoming'&&!S.visitDay?'on':''}" onclick="S.visitMode='upcoming';S.visitDay='';render()">Upcoming</button>
+    <button class="chip ${S.visitMode==='past'?'on':''}" onclick="S.visitMode='past';S.visitDay='';render()">Done & past</button></div>
+    <button class="btn sm red" onclick="visitForm()">${ico('plus')} Plan visit</button></div>
+  ${late.length && S.visitMode==='upcoming' ? `<div class="note" style="margin-bottom:12px;border-color:#5a3a0a;color:#ffd58a">${late.length} planned visit${late.length>1?'s are':' is'} in the past. Mark ${late.length>1?'them':'it'} Done or Cancelled: ${late.map(v => `<a style="text-decoration:underline;cursor:pointer" onclick="openVisit('${v.id}')">${esc(carTitle(carById(v.carId)||{}))}</a>`).join(', ')}</div>` : ''}
+  ${list.length ? Object.keys(groups).map(d => `<div class="sec-h" style="margin-top:8px"><h3>${fmtDate(d)}</h3></div><div class="list">${groups[d].map(visitCard).join('')}</div>`).join('')
+    : `<div class="empty">${ico('cal')}<div class="b">No visits ${S.visitDay ? 'on this day' : S.visitMode==='past' ? 'yet' : 'planned'}</div><div class="small">Plan a visit to check a car, shoot photos, or meet a buyer.</div></div>`}`;
+}
+function visitCard(v) {
+  const c = carById(v.carId) || {};
+  return `<div class="card" style="padding:14px">
+    <div class="row" style="align-items:flex-start"><div class="datebox" style="background:var(--s3)"><b style="font-size:15px">${v.time?fmtTime(v.time).split(' ')[0]:'--'}</b><span style="color:var(--mu)">${v.time?fmtTime(v.time).split(' ')[1]:'time'}</span></div>
+      <div class="grow" style="cursor:pointer" onclick="openCar('${c.id}')"><div class="b">${esc(carTitle(c))} <span class="muted small">${esc(c.code||'')}</span></div>
+      <div class="small muted">${esc(v.purpose||'')} · ${esc(v.who||'')}${c.askPrice?' · asking '+lakh(c.askPrice)+' lakh':''}</div>
+      <div class="small" style="margin-top:4px">${ico('lock','style="width:12px;height:12px;vertical-align:-1px;color:#ff8a8a"')} ${esc(c.ownerName||'Owner')} · ${esc(c.ownerPhone||'no phone')}<br>${ico('pin','style="width:12px;height:12px;vertical-align:-1px;color:var(--mu)"')} ${esc(c.ownerLocation||c.area||'no location')}</div>
+      ${v.notes?`<div class="small muted" style="margin-top:4px">${esc(v.notes)}</div>`:''}</div>
+      <span class="pill" style="${v.status==='Done'?'color:var(--green)':v.status==='Cancelled'?'color:var(--mu)':''}">${esc(v.status)}</span></div>
+    <div class="row wrap" style="margin-top:12px">
+      ${c.ownerPhone?`<a class="btn sm" href="tel:${esc(c.ownerPhone)}">${ico('phone')} Call</a><a class="btn sm wa" target="_blank" href="${waLink(c.ownerPhone, `Assalamu alaikum. Ami Easy Cars CTG theke. ${fmtDate(v.date)} ${fmtTime(v.time)} e apnar ${carTitle(c)} gari ta dekhte ashchi, thik ache?`)}">${ico('wa')} WhatsApp</a>`:''}
+      ${mapLink(c)?`<a class="btn sm" target="_blank" href="${mapLink(c)}">${ico('pin')} Map</a>`:''}
+      <span class="grow"></span>
+      ${v.status==='Planned'?`<button class="btn sm" onclick="setVisit('${v.id}','Done')">${ico('check')} Done</button>`:''}
+      <button class="btn sm" onclick="openVisit('${v.id}')">${ico('edit')}</button></div></div>`;
+}
+function openVisit(id) { visitForm(S.visits.find(v => v.id === id)); }
+async function setVisit(id, st) {
+  const v = S.visits.find(x => x.id === id);
+  try {
+    await saveObj('visits', { id, status: st, carId: v.carId, date: v.date, time: v.time }, true);
+    const c = carById(v.carId);
+    if (st === 'Done') {
+      addLog('car', v.carId, 'Visit', `Visit done: ${v.purpose||''}`);
+      if (c && v.purpose === 'Check car' && ['New','Talking','Visit set'].includes(c.status)) { await saveObj('cars', { id: c.id, status: 'Checked' }, true); toast('Visit done — car marked Checked'); }
+      else toast('Visit done');
+    }
+    render(); if ($('#carSheet')) drawCar();
+  } catch (e) { toast(e.message, true); }
+}
+function visitForm(v, carId) {
+  const isNew = !v;
+  const o = Object.assign({ date: addDays(today(), 1), time: '16:00', who: 'Both', purpose: 'Check car', status: 'Planned', carId: carId || '' }, v || {});
+  const cars = S.cars.filter(c => ACTIVE(c) || c.id === o.carId).sort((a,b) => carTitle(a).localeCompare(carTitle(b)));
+  const fields = [
+    {k:'carId', l:'Which car', t:'sel', o:cars.map(c => c.id), full:true},
+    {k:'date', l:'Date', t:'date'}, {k:'time', l:'Time', t:'time'},
+    {k:'who', l:'Who goes', t:'sel', o:S.names.concat(['Both'])}, {k:'purpose', l:'Why', t:'sel', o:PURPOSE},
+    {k:'status', l:'Status', t:'sel', o:VSTATUS},
+    {k:'notes', l:'Notes', t:'area', full:true, ph:'Bring the scanner, check papers...'}
+  ];
+  const sh = sheet({ title: isNew ? 'Plan a visit' : 'Visit', body: (cars.length ? '' : '<div class="note" style="margin-bottom:12px">Add a car first, then plan a visit for it.</div>') + formHTML(fields, o) + `<div id="vinfo"></div>` +
+      `<div class="note" style="margin-top:12px">${S.settings.calendar!==false ? `${ico('bell','style="width:14px;height:14px;vertical-align:-2px"')} Also added to Google Calendar with a 1-hour reminder${S.settings.guests?' (partner invited)':''}.` : 'Google Calendar is off in Settings.'}</div>`,
+    foot: `${isNew ? '' : `<button class="btn ghost" style="color:#ff6b6b;flex:none" id="vdel">${ico('trash')}</button>`}<button class="btn ghost" data-close>Cancel</button><button class="btn red" id="sv">${isNew?'Plan visit':'Save'}</button>` });
+  const sel = $('[data-k=carId]', sh);
+  $$('option', sel).forEach(op => { if (op.value) { const c = carById(op.value); op.textContent = `${c.code} · ${carTitle(c)}${c.area?' · '+c.area:''}`; } });
+  const info = () => { const c = carById(sel.value); $('#vinfo', sh).innerHTML = c ? `<div class="box priv-box"><h4>${ico('lock')} Owner</h4><div class="small">${esc(c.ownerName||'—')} · ${esc(c.ownerPhone||'no phone')}<br>${esc(c.ownerLocation||c.area||'no location')} ${mapLink(c)?`· <a target="_blank" style="text-decoration:underline" href="${mapLink(c)}">Map</a>`:''}</div></div>` : ''; };
+  sel.onchange = info; info();
+  $('#sv', sh).onclick = async () => {
+    const d = readForm(sh); if (!d.carId) return toast('Pick a car', true); if (!d.date) return toast('Pick a date', true);
+    const b = $('#sv', sh); b.disabled = true; b.textContent = 'Saving...';
+    try {
+      const saved = await saveObj('visits', Object.assign(isNew ? {} : { id: o.id, calEventId: o.calEventId }, d));
+      const c = carById(saved.carId);
+      if (isNew) { addLog('car', saved.carId, 'Visit', `Visit planned: ${fmtDate(saved.date)} ${fmtTime(saved.time)} (${saved.purpose})`); if (c && ['New','Talking'].includes(c.status)) await saveObj('cars', { id: c.id, status: 'Visit set' }, true); }
+      closeTop(); render(); if ($('#carSheet')) drawCar();
+    } catch (e) { toast(e.message, true); b.disabled = false; b.textContent = 'Save'; }
+  };
+  if (!isNew) $('#vdel', sh).onclick = async () => {
+    if (!await confirmBox('Delete this visit?', 'It is also removed from Google Calendar.', 'Delete')) return;
+    try { await call('remove', { kind: 'visits', id: o.id }); S.visits = S.visits.filter(x => x.id !== o.id); closeTop(); render(); if ($('#carSheet')) drawCar(); toast('Deleted'); } catch (e) { toast(e.message, true); }
+  };
+}
+
+/* =====================================================================
+   QUICK ADD + MESSAGE READER
+   ===================================================================== */
+function quickAdd() {
+  const sh = sheet({ title: 'Add new', body: `<div class="list">
+    <button class="item" style="text-align:left;width:100%" id="qa1"><div class="ic" style="background:var(--redbg)">${ico('msg','style="color:var(--red)"')}</div><div class="grow"><div class="t">Paste a message</div><div class="s">Copy a WhatsApp / Messenger chat → the CRM fills the form</div></div></button>
+    <button class="item" style="text-align:left;width:100%" onclick="closeTop();carForm()"><div class="ic">${ico('car')}</div><div class="grow"><div class="t">Car (type it)</div><div class="s">Someone wants to sell a car</div></div></button>
+    <button class="item" style="text-align:left;width:100%" onclick="closeTop();buyerForm()"><div class="ic">${ico('users')}</div><div class="grow"><div class="t">Buyer</div><div class="s">Someone wants to buy — model + budget</div></div></button>
+    <button class="item" style="text-align:left;width:100%" onclick="closeTop();visitForm()"><div class="ic">${ico('cal')}</div><div class="grow"><div class="t">Visit</div><div class="s">Plan a day to go see a car</div></div></button></div>` });
+  $('#qa1', sh).onclick = () => { closeTop(); pasteForm(); };
+}
+function pasteForm() {
+  const sh = sheet({ title: 'Paste a message', body: `
+    <label class="f">This person wants to</label>${segHTML('ptype', ['Sell a car', 'Buy a car'], 'Sell a car')}
+    <label class="f" style="margin-top:12px">Where did it come from?</label>${segHTML('psrc', SOURCES.slice(0,6), 'WhatsApp')}
+    <label class="f" style="margin-top:12px">Paste the message (Bangla, Banglish or English)<textarea class="inp bn" id="pmsg" style="min-height:180px" placeholder="e.g. Axio 2016 model reg 2019, octane cng, 78000 km chola, first party, dam 16.5 lakh. Khulshi. 017XXXXXXXX"></textarea></label>
+    <div id="pres"></div>`,
+    foot: `<button class="btn ghost" data-close>Cancel</button><button class="btn red" id="pgo">Read message</button>` });
+  bindSeg(sh, 'ptype'); bindSeg(sh, 'psrc');
+  $('#pgo', sh).onclick = () => {
+    const txt = $('#pmsg', sh).value.trim(); if (!txt) return toast('Paste a message first', true);
+    const p = parseMsg(txt), src = segVal(sh, 'psrc');
+    closeTop();
+    if (segVal(sh, 'ptype') === 'Buy a car') buyerForm(null, { phone: p.phone, wants: p.models || '', budgetMax: p.price, budgetMin: p.priceMin || '', yearMin: p.year, fuel: p.fuel && FUELS.includes(p.fuel) ? p.fuel : 'Any', area: p.area, source: src, notes: txt });
+    else { const c = Object.assign({}, p, { source: src, rawMsg: txt, askPrice: p.price, ownerPhone: p.phone || '' }); delete c.phone; delete c.models; delete c.price; delete c.priceMin; carForm(null, c); }
+  };
+}
+const AREA_RX = AREAS.map(a => [a, new RegExp('\\b' + a.replace(/[.*+?^${}()|[\]\\']/g, '.?').replace(/ /g, '\\s*') + '\\b', 'i')]);
+const BN_MODELS = { 'এক্সিও':'Axio','এক্সিয়ো':'Axio','ফিল্ডার':'Fielder','এলিয়ন':'Allion','এলিয়ন':'Allion','প্রিমিও':'Premio','করোলা':'Corolla','একুয়া':'Aqua','অ্যাকুয়া':'Aqua','প্রিয়াস':'Prius','প্রিউস':'Prius','নোয়া':'Noah','ভক্সি':'Voxy','ভেজেল':'Vezel','ভেজেল':'Vezel','গ্রেস':'Grace','ফিট':'Fit','সিভিক':'Civic','হ্যারিয়ার':'Harrier','প্রাডো':'Prado','এক্স ট্রেইল':'X-Trail','ভিটজ':'Vitz','প্রোবক্স':'Probox' };
+const BN_AREAS = { 'খুলশী':'Khulshi','জিইসি':'GEC','আগ্রাবাদ':'Agrabad','হালিশহর':'Halishahar','নাসিরাবাদ':'Nasirabad','চকবাজার':'Chawkbazar','বহদ্দারহাট':'Bahaddarhat','মুরাদপুর':'Muradpur','পাঁচলাইশ':'Panchlaish','অক্সিজেন':'Oxygen','পতেঙ্গা':'Patenga','বায়েজিদ':'Bayezid','হাটহাজারী':'Hathazari','কোতোয়ালী':'Kotwali','চান্দগাঁও':'Chandgaon','পাহাড়তলী':'Pahartali','লালখান বাজার':'Lalkhan Bazar','প্রবর্তক':'Probortok','জামালখান':'Jamal Khan' };
+const modelOf = m => Object.keys(MODELS).find(k => MODELS[k].includes(m));
+function parseMsg(raw) {
+  const t = enDigits(raw);
+  let low = t.toLowerCase();
+  const o = {};
+  const ph = t.replace(/[\s\-.()]/g, '').match(/(?:\+?88)?01[3-9]\d{8}/);
+  if (ph) { o.phone = ph[0].replace(/^\+?88/, ''); }
+  low = low.replace(/(?:\+?88)?01[3-9][\d\s\-]{8,12}/g, ' ');
+  // models (all of them, for buyers who want several) + brand
+  const found = [];
+  for (const [mk, list] of Object.entries(MODELS)) for (const m of list) {
+    const rx = new RegExp('(^|[^a-z])' + m.toLowerCase().replace(/[-\s]/g, '[-\\s]?') + '([^a-z]|$)', 'i');
+    const at = low.search(rx);
+    if (at >= 0) found.push([at, m]);
+  }
+  Object.entries(BN_MODELS).forEach(([bn, m]) => { const at = t.indexOf(bn); if (at >= 0) found.push([at, m]); });
+  found.sort((a, b) => a[0] - b[0]);
+  const models = [...new Set(found.map(x => x[1]))].filter(m => !found.some(x => x[1] !== m && x[1].includes(m)));
+  if (models.length) { o.model = models[0]; o.make = modelOf(models[0]); o.models = models.join(', '); }
+  if (!o.make) { const mk = MAKES.find(m => new RegExp('\\b' + m + '\\b', 'i').test(t)); if (mk) o.make = mk; }
+  // years
+  const reg = low.match(/reg(?:istration|istered|is|\.)?\D{0,12}((?:19|20)\d\d)/) || low.match(/রেজি\S*\D{0,8}((?:19|20)\d\d)/);
+  if (reg) o.regYear = reg[1];
+  const mod = low.match(/((?:19|20)\d\d)\s*(?:model|মডেল|মডেলের)/) || low.match(/(?:model|মডেল)\s*[:\-]?\s*((?:19|20)\d\d)/);
+  const years = (low.match(/\b(19[89]\d|20[0-3]\d)\b/g) || []).filter(y => y !== o.regYear);
+  o.year = mod && mod[1] !== o.regYear ? mod[1] : years[0] || '';
+  if (!o.regYear && years.length > 1 && years[1] !== o.year) o.regYear = years[1];
+  // cc
+  const cc = low.match(/(\d{3,4})\s*(?:cc|সিসি)/); if (cc) o.cc = cc[1];
+  // km (removed from the text afterwards so it is not read as a price)
+  let k = low.match(/(\d+(?:\.\d+)?)\s*(?:lakh|lac|লাখ)\s*(?:km|kilo|কি)/);
+  if (k) o.km = String(Math.round(parseFloat(k[1]) * 100000));
+  else if ((k = low.match(/(\d{1,3}(?:[,.]\d{3})+|\d{4,6})\s*(?:km|kilo|কিমি|কি\.মি|কিলো)/))) o.km = k[1].replace(/[,.]/g, '');
+  else if ((k = low.match(/(\d{2,3}(?:\.\d)?)\s*k\b\s*(?:km|kilo|chol|ran|driven)?/))) o.km = String(Math.round(parseFloat(k[1]) * 1000));
+  if (k) low = low.replace(k[0], ' ');
+  // price in lakh
+  const L = '(?:(?:lakh|lac|lak|l)\\b|লাখ|লক্ষ)';
+  let pr = low.match(new RegExp('(\\d{1,3}(?:\\.\\d{1,2})?)\\s*(?:-|to|থেকে)\\s*(\\d{1,3}(?:\\.\\d{1,2})?)\\s*' + L));
+  if (pr) { o.priceMin = pr[1]; o.price = pr[2]; }
+  else if ((pr = low.match(new RegExp('(\\d{1,3}(?:\\.\\d{1,2})?)\\s*' + L)))) o.price = pr[1];
+  else if ((pr = low.match(/(?:price|dam|দাম|tk|taka|৳|budget|বাজেট)\D{0,10}(\d{1,2}[,.]?\d{2}[,.]?\d{3})/))) o.price = String(Math.round(parseInt(pr[1].replace(/\D/g, '')) / 1000) / 100);
+  // fuel
+  const f = [];
+  if (/hybrid|হাইব্রিড/i.test(t)) f.push('Hybrid');
+  if (/octane|petrol|অকটেন|পেট্রোল/i.test(t)) f.push('Octane');
+  if (/\bcng\b|সিএনজি/i.test(t)) f.push('CNG');
+  if (/\blpg\b|এলপিজি/i.test(t)) f.push('LPG');
+  if (/diesel|ডিজেল/i.test(t)) f.push('Diesel');
+  if (f.length === 1) o.fuel = f[0];
+  else if (f.includes('Octane') && f.includes('CNG')) o.fuel = 'Octane + CNG';
+  else if (f.includes('Octane') && f.includes('LPG')) o.fuel = 'Octane + LPG';
+  else if (f.length) o.fuel = f[0];
+  // color
+  const col = ['Pearl White','White','Black','Silver','Grey','Gray','Red','Blue','Wine','Golden','Brown'].find(c => new RegExp('\\b' + c + '\\b', 'i').test(t));
+  if (col) o.color = col === 'Gray' ? 'Grey' : col;
+  else if (/সাদা/.test(t)) o.color = 'White'; else if (/কালো/.test(t)) o.color = 'Black'; else if (/সিলভার/.test(t)) o.color = 'Silver';
+  // ownership
+  if (/1st\s*party|first\s*party|ফার্স্ট পার্টি|১ম পার্টি/i.test(t)) o.party = 'First party';
+  else if (/2nd\s*party|second\s*party|সেকেন্ড পার্টি/i.test(t)) o.party = 'Second party';
+  // area
+  const a = AREA_RX.find(([, rx]) => rx.test(t)); if (a) o.area = a[0];
+  else { const bn = Object.keys(BN_AREAS).find(x => t.includes(x)); if (bn) o.area = BN_AREAS[bn]; }
+  // name: "Name: X" / "ami X"
+  const nm = t.match(/(?:name|nam|নাম)\s*[:\-]\s*([A-Za-zঀ-৿ .]{2,30})/i); if (nm) o.ownerName = nm[1].trim();
+  Object.keys(o).forEach(k => { if (!o[k]) delete o[k]; });
+  return o;
+}
+
+/* =====================================================================
+   SETTINGS
+   ===================================================================== */
+function openSettings() {
+  const s = S.settings;
+  const sh = sheet({ title: 'Settings', body: `
+    <div class="box" style="margin-top:0"><h4>${ico('users')} You</h4>
+      <label class="f">Who is using this device?</label>${segHTML('me', S.names, S.me)}</div>
+    <div class="box"><h4>${ico('link')} Shortcuts</h4><div class="row wrap">
+      ${s.driveUrl?`<a class="btn sm" target="_blank" href="${s.driveUrl}">${ico('folder')} Drive folder</a>`:''}
+      ${s.sheetUrl?`<a class="btn sm" target="_blank" href="${s.sheetUrl}">${ico('file')} Google Sheet (all data)</a>`:''}
+      <a class="btn sm" target="_blank" href="https://almomen123.github.io/car-check/">${ico('clip')} Car Check app</a>
+      <a class="btn sm" target="_blank" href="https://www.facebook.com/easycarsctg">${ico('ext')} Facebook page</a></div></div>
+    <div class="box"><h4>${ico('gear')} Business</h4><div class="fg">
+      <label class="f">Partner 1 name<input class="inp" id="n1" value="${esc(S.names[0]||'')}"></label>
+      <label class="f">Partner 2 name<input class="inp" id="n2" value="${esc(S.names[1]||'')}"></label>
+      <label class="f full">Page phone (used in captions & videos)<input class="inp" id="sph" value="${esc(s.phone||'')}"></label></div></div>
+    <div class="box"><h4>${ico('cal')} Google Calendar</h4>
+      <label class="f" style="flex-direction:row;align-items:center;gap:10px;color:var(--tx)"><input type="checkbox" id="scal" ${s.calendar!==false?'checked':''} style="width:20px;height:20px;accent-color:#FF1E1E"> Add visits to Google Calendar (with reminder)</label>
+      <label class="f" style="margin-top:10px">Also invite (partner's Gmail, optional)<input class="inp" id="sguest" value="${esc(s.guests||'')}" placeholder="partner@gmail.com"></label></div>
+    <div class="box"><h4>${ico('spark')} AI captions (optional, free)</h4>
+      <div class="small muted" style="margin-bottom:8px">The ready-made captions work without this. For AI-written captions: open <a target="_blank" style="text-decoration:underline" href="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a> → Create API key → paste here.</div>
+      <div class="fg"><label class="f full">Gemini API key ${s.hasAi?'<span class="ok">(saved)</span>':''}<input class="inp" id="skey" type="password" placeholder="${s.hasAi?'Saved — paste a new one to replace':'Paste key'}"></label>
+      <label class="f full">Model<input class="inp" id="smodel" value="${esc(s.aiModel||'gemini-2.5-flash')}"></label></div>
+      ${s.hasAi?'<button class="btn sm ghost" id="sclr" style="margin-top:8px">Remove key</button>':''}</div>
+    <div class="box"><h4>${ico('lock')} PIN</h4><label class="f">New PIN (leave empty to keep)<input class="inp" id="spin" inputmode="numeric" type="password" autocomplete="new-password"></label>
+      <div class="tiny muted" style="margin-top:6px">Changing the PIN logs out the other devices.</div></div>
+    <button class="btn full ghost" style="margin-top:14px" onclick="logout()">${ico('out')} Log out of this device</button>`,
+    foot: `<button class="btn ghost" data-close>Close</button><button class="btn red" id="ssave">Save settings</button>` });
+  bindSeg(sh, 'me', v => { S.me = v; localStorage.setItem('ec.me', v); toast('Hi ' + v); });
+  if ($('#sclr', sh)) $('#sclr', sh).onclick = async () => { try { S.settings = await call('settings', { clearKey: true }); toast('Key removed'); closeTop(); } catch (e) { toast(e.message, true); } };
+  $('#ssave', sh).onclick = async () => {
+    const names = [$('#n1', sh).value.trim() || 'Momen', $('#n2', sh).value.trim() || 'Partner'];
+    const p = { names, phone: $('#sph', sh).value.trim(), calendar: $('#scal', sh).checked, guests: $('#sguest', sh).value.trim(), aiModel: $('#smodel', sh).value.trim() };
+    if ($('#skey', sh).value.trim()) p.geminiKey = $('#skey', sh).value.trim();
+    if ($('#spin', sh).value.trim()) p.newPin = $('#spin', sh).value.trim();
+    try {
+      const r = await call('settings', p);
+      if (r.token) { S.token = r.token; localStorage.setItem('ec.token', r.token); }
+      delete r.token; S.settings = r; S.names = r.names;
+      if (!S.names.includes(S.me)) { S.me = S.names[0]; localStorage.setItem('ec.me', S.me); }
+      toast('Settings saved'); closeTop(); renderShell();
+    } catch (e) { toast(e.message, true); }
+  };
+}
+
+/* =====================================================================
+   SHEETS / DIALOGS
+   ===================================================================== */
+function sheet({ id, title, body, foot, wide, tall, raw }) {
+  const ov = document.createElement('div');
+  ov.className = 'ov';
+  ov.innerHTML = `<div class="sheet ${wide?'wide':''} ${tall?'tall':''}" ${id?`id="${id}"`:''}>${raw ? body : `
+    <div class="sh-h"><h3>${esc(title)}</h3><button class="iconbtn" data-close>${ico('x')}</button></div>
+    <div class="sh-b">${body}</div>${foot ? `<div class="sh-f">${foot}</div>` : ''}`}</div>`;
+  ov.addEventListener('mousedown', e => { if (e.target === ov) closeTop(); });
+  $('#sheets').appendChild(ov);
+  document.body.style.overflow = 'hidden';
+  bindClose(ov);
+  const first = $('input.inp:not([type=date]):not([type=time]), textarea.inp', ov);
+  if (first && !raw && window.innerWidth > 900) setTimeout(() => first.focus(), 60);
+  return $('.sheet', ov);
+}
+function bindClose(ov) { $$('[data-close]', ov).forEach(b => b.onclick = () => closeTop()); }
+function closeTop() {
+  const all = $$('#sheets .ov'); const top = all[all.length - 1];
+  if (top) top.remove();
+  if (all.length <= 1) document.body.style.overflow = '';
+  const still = $$('#sheets .ov');
+  if (still.length) { if ($('#carSheet') && still[still.length-1].contains($('#carSheet'))) drawCar(); else if ($('#buyerSheet') && still[still.length-1].contains($('#buyerSheet'))) drawBuyer(CURB); }
+}
+function closeAll() { $('#sheets').innerHTML = ''; document.body.style.overflow = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.ov')) closeTop(); });
+function confirmBox(title, text, okText) {
+  return new Promise(res => {
+    const sh = sheet({ title, body: `<p class="muted" style="margin:0">${esc(text)}</p>`, foot: `<button class="btn ghost" data-no>Cancel</button><button class="btn red" data-yes>${esc(okText||'OK')}</button>` });
+    const ov = sh.closest('.ov');
+    $('[data-no]', ov).onclick = () => { closeTop(); res(false); };
+    $('[data-yes]', ov).onclick = () => { closeTop(); res(true); };
+    $$('[data-close]', ov).forEach(b => b.onclick = () => { closeTop(); res(false); });
+  });
+}
+
+/* =====================================================================
+   DEMO BACKEND (only when opened outside Google, for testing)
+   ===================================================================== */
+const Mock = (() => {
+  const K = 'ec.demo';
+  const load = () => { try { return JSON.parse(localStorage.getItem(K)); } catch (e) { return null; } };
+  let db = load();
+  const save = () => localStorage.setItem(K, JSON.stringify(db));
+  const id = () => Math.random().toString(36).slice(2, 12);
+  const now = () => new Date().toISOString();
+  function seed() {
+    const t = today();
+    db = { pin: '1234', names: ['Momen', 'Partner'], phone: '01876-210508', counter: 3, files: {}, cars: [
+      { id: 'c1', code: 'EC-0001', created: now(), updated: now(), addedBy: 'Momen', source: 'WhatsApp', status: 'Listed', deal: 'We buy', make: 'Toyota', model: 'Axio', year: '2010', regYear: '2014', color: 'Silver', cc: '1500', fuel: 'Octane + LPG', km: '110000', party: 'First party', papers: 'Clear till 2027-28', area: 'Khulshi', askPrice: '14.2', buyPrice: '12.9', ownerName: 'Sample owner', ownerPhone: '01700000000', ownerLocation: 'Khulshi, Road 3', postStatus: 'Posted', postDate: t, photoStatus: 'Done', videoStatus: 'Done', folderUrl: 'https://drive.google.com', folderId: 'f1' },
+      { id: 'c2', code: 'EC-0002', created: now(), updated: now(), addedBy: 'Partner', source: 'Messenger', status: 'Visit set', deal: 'We buy', make: 'Honda', model: 'Vezel', year: '2016', regYear: '2019', color: 'Pearl White', cc: '1500', fuel: 'Hybrid', km: '78000', party: 'Second party', area: 'GEC', askPrice: '27.5', ownerName: 'Sample owner 2', ownerPhone: '01800000000', ownerLocation: 'GEC circle', postStatus: 'Not planned', nextFollow: t, folderUrl: 'https://drive.google.com', folderId: 'f2' },
+      { id: 'c3', code: 'EC-0003', created: now(), updated: now(), addedBy: 'Momen', source: 'FB post', status: 'Checked', deal: 'Sell for owner', make: 'Toyota', model: 'Premio', year: '2008', regYear: '2012', color: 'White', cc: '1500', fuel: 'Octane + CNG', km: '150000', party: 'First party', area: 'Agrabad', askPrice: '13', postStatus: 'To post', ownerPhone: '01900000000', folderUrl: 'https://drive.google.com', folderId: 'f3' }],
+      buyers: [
+        { id: 'b1', created: now(), updated: now(), addedBy: 'Momen', name: 'Rafi', phone: '01600000000', source: 'Messenger', wants: 'Axio, Premio, Allion', budgetMin: '12', budgetMax: '15', fuel: 'Any', temp: 'Hot', status: 'Looking' },
+        { id: 'b2', created: now(), updated: now(), addedBy: 'Partner', name: 'Tanvir', phone: '01500000000', source: 'WhatsApp', wants: 'Vezel, Aqua', budgetMax: '25', temp: 'Warm', status: 'Looking', nextFollow: t }],
+      visits: [{ id: 'v1', created: now(), updated: now(), addedBy: 'Partner', carId: 'c2', date: addDays(t, 1), time: '16:30', who: 'Both', purpose: 'Check car', status: 'Planned' }],
+      log: [] };
+    save();
+  }
+  if (!db) seed();
+  return { api(action, p) {
+    if (action === 'status') return { setup: !!db.pin, names: db.names };
+    if (action === 'setup') { db.pin = p.pin; db.names = [p.name1, p.name2]; save(); return { token: 'demo' }; }
+    if (action === 'login') { if (p.pin !== db.pin) throw new Error('Wrong PIN (demo PIN is 1234)'); return { token: 'demo' }; }
+    if (action === 'bootstrap') return { cars: db.cars, buyers: db.buyers, visits: db.visits, log: db.log, settings: { names: db.names, phone: db.phone, hasAi: !!db.key, aiModel: 'gemini-2.5-flash', calendar: true, guests: db.guests || '', sheetUrl: 'https://sheets.google.com', driveUrl: 'https://drive.google.com' } };
+    if (action === 'save') {
+      const arr = db[p.kind]; const o = Object.assign({}, p.obj);
+      if (!o.id) { o.id = id(); o.created = now(); o.addedBy = p.by; if (p.kind === 'cars') { db.counter++; o.code = 'EC-' + String(db.counter).padStart(4, '0'); o.folderId = 'f' + o.id; o.folderUrl = 'https://drive.google.com'; } }
+      o.updated = now();
+      const i = arr.findIndex(x => x.id === o.id); const m = Object.assign({}, i >= 0 ? arr[i] : {}, o);
+      if (i >= 0) arr[i] = m; else arr.push(m); save(); return JSON.parse(JSON.stringify(m));
+    }
+    if (action === 'remove') { db[p.kind] = db[p.kind].filter(x => x.id !== p.id); save(); return { removed: true }; }
+    if (action === 'files') { const f = db.files[p.carId] || {}; return { folderUrl: 'https://drive.google.com', subs: SUBS.map(s => ({ name: s, url: 'https://drive.google.com', files: f[s] || [] })) }; }
+    if (action === 'upload') { const f = db.files[p.carId] = db.files[p.carId] || {}; (f[p.sub] = f[p.sub] || []).push({ id: id(), name: p.name, mime: p.mime, url: '#', sub: p.sub }); save(); return {}; }
+    if (action === 'saveBrief') return {};
+    if (action === 'aiCaption') throw new Error('AI needs the real Google version');
+    if (action === 'settings') { if (p.names) db.names = p.names; if (p.phone !== undefined) db.phone = p.phone; if (p.geminiKey) db.key = 1; if (p.clearKey) db.key = 0; if (p.guests !== undefined) db.guests = p.guests; if (p.newPin) db.pin = p.newPin; save(); const s = this.api('bootstrap', {}).settings; if (p.newPin) s.token = 'demo'; return s; }
+    throw new Error('demo: ' + action);
+  } };
+})();
+
+boot();
+</script>
+</body>
+</html>
